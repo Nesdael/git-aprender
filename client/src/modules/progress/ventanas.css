@@ -1,0 +1,13 @@
+.insignias-lista { display: grid; gap: 12px; margin-bottom: 16px; }
+.insignias-lista li { display: flex; gap: 16px; align-items: center; }
+.insignias-lista p { font-size: 15px; }
+.insignias-lista .estado { font-size: 13.5px; color: var(--texto-suave); }
+.insignias-lista .ganada .estado { color: var(--verde); font-weight: 600; }
+.sello { flex: none; width: 92px; padding: 14px 0; text-align: center; border: 1px dashed var(--borde-fuerte); border-radius: 8px; color: #7f8b98; font: 700 14px var(--codigo); }
+.ganada .sello { border: 1px solid var(--verde); background: var(--fondo-verde); color: var(--verde); box-shadow: var(--sombra), var(--filo); }
+.errores-lista { display: grid; gap: 10px; max-height: 56vh; overflow-y: auto; margin: 12px 0 16px; }
+.errores-lista li { border: 1px solid var(--borde); border-radius: 8px; padding: 10px 12px; background: var(--fondo); }
+.errores-lista code { overflow-wrap: anywhere; }
+.errores-lista .comando { display: block; width: fit-content; color: #ffb3ae; background: var(--fondo-rojo); }
+.errores-lista p { margin-top: 5px; }
+.errores-lista .donde { font-size: 13.5px; color: var(--texto-suave); }

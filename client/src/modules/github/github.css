@@ -1,0 +1,40 @@
+.panel-github { padding: 14px 16px 16px; background: #0d1117; border-radius: 9px; min-height: 100%; }
+.panel-github select, .panel-github input:not([type="checkbox"]), .panel-github textarea {
+  font: 16px/1.4 var(--letra); color: var(--texto); background: var(--terminal);
+  border: 1px solid var(--borde-fuerte); border-radius: 6px; padding: 7px 9px; max-width: 100%;
+}
+.panel-github input:not([type="checkbox"]), .panel-github textarea { width: 100%; }
+.panel-github textarea { height: 68px; resize: vertical; }
+.panel-github h4 { margin: 8px 0 0; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
+.gh-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.gh-cabecera select { font-weight: 600; }
+.gh-menu { display: flex; overflow-x: auto; gap: 0 4px; margin: 8px 0 12px; border-bottom: 1px solid var(--borde); }
+.gh-menu button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 9px 8px 8px; font-weight: 400; white-space: nowrap; flex: none; }
+.gh-menu [aria-pressed="true"] { border-color: var(--naranja); font-weight: 600; }
+.gh-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: start; }
+.gh-cuerpo:focus { outline: none; }
+.gh-cuerpo > * { max-width: 100%; }
+.gh-cuerpo > .gh-lista, .gh-cuerpo > .gh-mensaje, .gh-cuerpo > .gh-campo, .gh-cuerpo > .gh-texto, .gh-cuerpo > .diff, .gh-cuerpo > .gh-ejecucion, .gh-cuerpo > .gh-check { width: 100%; }
+.gh-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.gh-campo > span { display: block; font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.gh-casilla { display: flex; gap: 10px; align-items: flex-start; }
+.gh-casilla input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--verde); }
+.gh-lista li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 7px 0; border-top: 1px solid var(--borde); overflow-wrap: anywhere; }
+.gh-enlace { border: 0; padding: 4px 0; background: none !important; color: var(--azul); text-align: left; overflow-wrap: anywhere; }
+.gh-enlace:hover { text-decoration: underline; }
+.gh-sello { font-size: 13px; font-weight: 600; color: #fff; border-radius: 12px; padding: 2px 11px; background: #b62324; }
+.gh-sello.verde { background: var(--verde-boton); }
+.gh-sello.morado { background: #7a4bd0; }
+.gh-mensaje { border: 1px solid var(--borde-fuerte); border-radius: 7px; padding: 8px 12px; overflow-wrap: anywhere; background: var(--panel); }
+.gh-mensaje.aprobado { border-color: #2a7a3e; background: var(--fondo-verde); }
+.gh-mensaje.cambios { border-color: #a4373a; background: var(--fondo-rojo); }
+.gh-texto { margin: 0; padding: 8px 12px; background: var(--terminal); border: 1px solid var(--borde); border-radius: 7px; font: 14px/1.5 var(--codigo); white-space: pre-wrap; overflow-wrap: anywhere; }
+.gh-freno { background: var(--fondo-ambar); border: 1px solid #7d6020; border-radius: 7px; padding: 7px 12px; }
+.gh-error { width: 100%; background: var(--fondo-rojo); border: 1px solid #a4373a; border-radius: 7px; padding: 8px 12px; color: #ffc9c5; animation: sacudir .4s; }
+.gh-error::before { content: "✗ "; color: var(--rojo); font-weight: 700; }
+.gh-ejecucion { display: grid; gap: 6px; margin-top: 4px; overflow-wrap: anywhere; }
+.gh-check { border: 1px solid #2a7a3e; border-radius: 7px; padding: 6px 12px; overflow-wrap: anywhere; }
+.gh-check.mal { border-color: #a4373a; }
+.gh-check summary { font-weight: 600; cursor: pointer; color: var(--verde); }
+.gh-check.mal summary, .gh-check .rojo { color: var(--rojo); }
+.gh-check div { font: 13.5px/1.6 var(--codigo); }

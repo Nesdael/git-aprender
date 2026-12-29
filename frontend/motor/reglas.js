@@ -46,6 +46,7 @@ function combinarProgreso(uno, otro) {
     completadas: mejores(uno.completadas, otro.completadas),
     quizzes: mejores(uno.quizzes, otro.quizzes),
     errores: Math.max(uno.errores, otro.errores ?? 0),
+    fallos: [...uno.fallos, ...(otro.fallos ?? []).filter((f) => !uno.fallos.some((g) => g.comando === f.comando))].slice(0, 20),
     nombre: uno.nombre || otro.nombre || '',
     // Si aquí no se ha jugado, se sigue por donde iba el otro.
     actual: (!Object.keys(uno.completadas).length && otro.actual) || uno.actual,

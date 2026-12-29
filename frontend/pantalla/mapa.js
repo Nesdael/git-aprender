@@ -1,13 +1,13 @@
-// Dibuja el repositorio como un plano de metro:
-// commits = estaciones, ramas = letreros, HEAD = tren.
+// Dibuja el historial como un grafo de Git: cada círculo es un commit,
+// cada etiqueta una rama, y HEAD marca dónde estás.
 
-const SEPARACION = 148;   // distancia entre estaciones
+const SEPARACION = 148;   // distancia entre commits
 const MARGEN = 92;
-const LETRERO = 28;       // alto que ocupa cada letrero de rama o etiqueta
-const BAJO = 64;          // sitio para el código y el mensaje, debajo de la estación
+const LETRERO = 28;       // alto que ocupa cada etiqueta
+const BAJO = 60;          // sitio para el código y el mensaje, debajo del círculo
 
-const COLORES = ['#1769b5', '#137a4b', '#8e3ba0', '#a65300', '#0b7480'];
-const COLOR_FIJO = { main: '#e0322b', develop: '#1769b5' };
+const COLORES = ['#58a6ff', '#3fb950', '#b48cf2', '#e88fc4', '#39c5cf'];
+const COLOR_FIJO = { main: '#f4633a', develop: '#58a6ff' };
 
 const recortar = (texto, largo) => (texto.length > largo ? `${texto.slice(0, largo - 1)}…` : texto);
 
@@ -56,7 +56,7 @@ function repartirLetreros(git) {
   return letreros;
 }
 
-// Una vía entre dos estaciones. Al salir de una rama se curva al principio; al fusionar, al final.
+// Una línea entre dos commits. Al salir de una rama se curva al principio; al fusionar, al final.
 function trazarVia([x1, y1], [x2, y2], curvaAlFinal) {
   const inicio = curvaAlFinal ? x2 - SEPARACION : x1;
   const fin = inicio + SEPARACION;
@@ -64,7 +64,7 @@ function trazarVia([x1, y1], [x2, y2], curvaAlFinal) {
 }
 
 function crearDibujo(svg, lienzo, nota, alElegirCommit) {
-  const capaCantos = svg.appendChild(crearSvg('g')); // el grosor de las vías, debajo de todo
+  const capaSombras = svg.appendChild(crearSvg('g')); // debajo de todo
   const capaVias = svg.appendChild(crearSvg('g'));
   const capaPiezas = svg.appendChild(crearSvg('g'));
   let piezas = new Map(); // clave -> elemento ya dibujado
@@ -106,7 +106,7 @@ function crearDibujo(svg, lienzo, nota, alElegirCommit) {
 
     // Cada carril necesita más o menos altura según los letreros que tenga encima.
     const alturas = [];
-    const sitioArriba = (cuantos, conTren) => Math.max(26, 18 + cuantos * LETRERO + (conTren ? 52 : 0));
+    const sitioArriba = (cuantos, conHead) => Math.max(26, 18 + cuantos * LETRERO + (conHead ? 32 : 0));
     for (const [id, { carril }] of lugares) {
       alturas[carril] = Math.max(alturas[carril] ?? 0, sitioArriba(letreros[id]?.length ?? 0, id === idActual));
     }
@@ -129,50 +129,49 @@ function crearDibujo(svg, lienzo, nota, alElegirCommit) {
       for (const [id, lugar] of lugares) {
         const commit = git.commits[id];
         if (lugar.rama) coloresCommit.set(id, colorDeRama(lugar.rama, tiene(git.ramas, 'develop')));
-        const color = coloresCommit.get(id) ?? '#6b7a89';
+        const color = coloresCommit.get(id) ?? '#8b96a3';
         commit.padres.forEach((padre, i) => {
-          const partes = [['canto', capaCantos], ['via', capaVias], ['brillo', capaVias]];
+          const partes = [['via-sombra', capaSombras], ['linea', capaVias]];
           for (const [clase, capa] of partes) {
-            const via = colocar(`${clase}${i}-${id}`, 0, { canto: 7, via: 0, brillo: -2 }[clase], () => [crearSvg('path', { class: `via ${clase}` })], capa);
+            const via = colocar(`${clase}${i}-${id}`, 0, clase === 'linea' ? 0 : 5, () => [crearSvg('path', { class: `via ${clase}` })], capa);
             const trazo = via.querySelector('path');
             trazo.setAttribute('d', trazarVia(punto(padre), punto(id), i > 0));
-            if (clase !== 'brillo') trazo.style.stroke = lugar.fuera ? '' : i > 0 ? coloresCommit.get(padre) ?? color : color;
+            if (clase === 'linea') trazo.style.stroke = lugar.fuera ? '' : i > 0 ? coloresCommit.get(padre) ?? color : color;
             via.classList.toggle('fuera', lugar.fuera);
           }
         });
-        const estacion = colocar(id, ...punto(id), () => [
+        const nodo = colocar(id, ...punto(id), () => [
           crearSvg('title', {}, `${id.slice(0, 7)}: ${commit.mensaje}`),
           crearSvg('rect', { x: -50, y: -14, width: 100, height: 72, fill: 'transparent' }), // zona para tocar
-          crearSvg('ellipse', { cy: 13, rx: 27, ry: 15, class: 'sombra' }),
-          crearSvg('path', { d: 'M-23 0v9a23 14 0 0 0 46 0v-9z', class: 'estacion-canto', fill: luz('#d5dde3', 'lado') }),
-          crearSvg('ellipse', { rx: 23, ry: 14, class: 'estacion' }),
-          crearSvg('ellipse', { rx: 13, ry: 8, class: 'estacion-centro' }),
-          crearSvg('ellipse', { cx: -3, cy: -2.5, rx: 5, ry: 2.2, class: 'estacion-brillo' }),
-          crearSvg('text', { y: 41, class: 'estacion-id' }, id.slice(0, 7)),
-          crearSvg('text', { y: 57, class: 'estacion-mensaje' }, recortar(commit.mensaje.split('\n')[0], 19)),
+          crearSvg('circle', { cx: 3, cy: 6, r: 16, opacity: 0.6, filter: 'url(#sombra-corta)' }),
+          crearSvg('circle', { r: 14, class: 'nodo' }),
+          crearSvg('circle', { r: 5.5, class: 'nodo-centro' }),
+          crearSvg('text', { y: 35, class: 'commit-id' }, id.slice(0, 7)),
+          crearSvg('text', { y: 52, class: 'commit-mensaje' }, recortar(commit.mensaje.split('\n')[0], 19)),
         ]);
-        estacion.classList.toggle('fuera', lugar.fuera);
-        estacion.classList.add('tocable');
-        estacion.style.setProperty('--color', lugar.fuera ? '#6b7a89' : color);
-        estacion.setAttribute('role', 'button');
-        estacion.setAttribute('tabindex', 0);
-        estacion.setAttribute('aria-label', `Ver el commit ${id.slice(0, 7)}: ${commit.mensaje.split('\n')[0]}`);
-        estacion.onclick = () => alElegirCommit(id);
-        estacion.onkeydown = (evento) => {
+        nodo.classList.toggle('fuera', lugar.fuera);
+        nodo.classList.add('tocable');
+        nodo.classList.toggle('actual', id === idActual);
+        nodo.style.setProperty('--color', lugar.fuera ? '#8b96a3' : color);
+        nodo.setAttribute('role', 'button');
+        nodo.setAttribute('tabindex', 0);
+        nodo.setAttribute('aria-label', `Ver el commit ${id.slice(0, 7)}: ${commit.mensaje.split('\n')[0]}`);
+        nodo.onclick = () => alElegirCommit(id);
+        nodo.onkeydown = (evento) => {
           if (evento.key !== 'Enter' && evento.key !== ' ') return;
           evento.preventDefault();
           alElegirCommit(id);
         };
       }
 
-      // Rama recién creada, sin commits: el letrero espera sobre una estación vacía.
+      // Rama recién creada, sin commits: la etiqueta espera sobre un hueco.
       if (!idActual) {
         letreros.pendiente = [{ nombre: git.HEAD.rama }];
         if (!lugares.size) {
           colocar('pendiente', xActual, yActual, () => [
-            crearSvg('ellipse', { rx: 21, ry: 13, class: 'estacion-pendiente' }),
-            crearSvg('text', { y: 36, class: 'estacion-mensaje' }, 'aquí irá tu'),
-            crearSvg('text', { y: 52, class: 'estacion-mensaje' }, 'primer commit'),
+            crearSvg('circle', { r: 14, class: 'nodo-pendiente' }),
+            crearSvg('text', { y: 36, class: 'commit-mensaje' }, 'aquí irá tu'),
+            crearSvg('text', { y: 52, class: 'commit-mensaje' }, 'primer commit'),
           ]);
         }
       }
@@ -180,20 +179,26 @@ function crearDibujo(svg, lienzo, nota, alElegirCommit) {
         const [x, y] = punto(id);
         lista.forEach(({ nombre, tipo = 'rama' }, i) => {
           const texto = recortar(nombre, 24);
-          const ancho = texto.length * 8.6 + 20;
-          const color = tipo === 'rama' ? `fill: ${colorDeRama(nombre, tiene(git.ramas, 'develop'))}` : '';
-          colocar(`${tipo}-${nombre}`, x, y - 32 - i * LETRERO, () => [
+          const ancho = texto.length * 8.3 + 20;
+          const color = { etiqueta: '#e3b341', remota: '#8b96a3' }[tipo] ?? colorDeRama(nombre, tiene(git.ramas, 'develop'));
+          const rx = tipo === 'etiqueta' ? 12 : 6;
+          const caja = { x: -ancho / 2, width: ancho, height: 24, rx };
+          const etiqueta = colocar(`${tipo}-${nombre}`, x, y - 32 - i * LETRERO, () => [
             crearSvg('path', { d: 'M0 0V17', class: 'poste' }),
-            crearSvg('rect', { x: -ancho / 2, y: -9, width: ancho, height: 24, rx: tipo === 'etiqueta' ? 12 : 7, class: 'letrero-canto' }),
-            crearSvg('rect', { x: -ancho / 2, y: -12, width: ancho, height: 24, rx: tipo === 'etiqueta' ? 12 : 7, style: color, class: tipo }),
+            crearSvg('rect', { ...caja, x: caja.x + 3, y: -8, class: 'rotulo-sombra', filter: 'url(#sombra-corta)' }),
+            crearSvg('rect', { ...caja, y: -12, class: 'rotulo-fondo' }),
+            crearSvg('rect', { ...caja, y: -12, class: tipo }),
             crearSvg('text', { y: 5, class: `${tipo}-texto` }, texto),
           ]);
+          etiqueta.style.setProperty('--color', color);
         });
       }
       const cuantos = letreros[idActual ?? 'pendiente']?.length ?? 0;
       colocar('HEAD', xActual, yActual - 34 - cuantos * LETRERO, () => [
-        crearSvg('use', { href: '#tren', x: -46, y: -31, width: 96, height: 50 }),
-        crearSvg('text', { x: 54, y: 3, class: 'head-texto' }, 'HEAD'),
+        crearSvg('rect', { x: -33, y: -8, width: 72, height: 24, rx: 6, class: 'rotulo-sombra', filter: 'url(#sombra-corta)' }),
+        crearSvg('path', { d: 'M-30 -12H30a6 6 0 0 1 6 6V6a6 6 0 0 1-6 6H6L0 17-6 12H-30a6 6 0 0 1-6-6V-6a6 6 0 0 1 6-6z', class: 'head' }),
+        crearSvg('text', { x: -5, y: 5, class: 'head-texto' }, 'HEAD'),
+        crearSvg('rect', { x: 17, y: -6, width: 7, height: 13, class: 'head-cursor' }),
       ]);
     }
 
@@ -203,13 +208,13 @@ function crearDibujo(svg, lienzo, nota, alElegirCommit) {
     const todos = [...lugares.values()];
     const ancho = Math.max(320, MARGEN * 2 + Math.max(0, ...todos.map((l) => l.x)) * SEPARACION);
     const alto = git.iniciado ? filas[filas.length - 1] + BAJO : 160;
+    nota.hidden = !todos.some((l) => l.fuera);
     const escala = escalaParaCaber(lienzo, alto);
     svg.setAttribute('viewBox', `0 0 ${ancho} ${alto}`);
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     svg.setAttribute('width', ancho * escala);
     svg.setAttribute('height', alto * escala);
     svg.setAttribute('aria-label', describir(git));
-    nota.hidden = !todos.some((l) => l.fuera);
 
     // Deja a la vista el commit actual.
     lienzo.scrollTo({
@@ -222,10 +227,8 @@ function crearDibujo(svg, lienzo, nota, alElegirCommit) {
 
 // En computador, el plano crece o se encoge un poco para aprovechar el alto libre.
 function escalaParaCaber(lienzo, alto) {
-  const escenario = lienzo.closest('.escenario');
   if (!lienzo.clientWidth || !matchMedia('(min-width: 900px)').matches) return 1;
-  const libre = escenario.clientHeight - escenario.querySelector('.panel-zonas').offsetHeight - 6;
-  return Math.min(1.3, Math.max(0.76, libre / alto));
+  return Math.min(1.3, Math.max(0.72, lienzo.clientHeight / alto));
 }
 
 function describir(git) {

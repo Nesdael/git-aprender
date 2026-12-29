@@ -2,7 +2,7 @@
 
 const ZONAS = [
   { id: 'trabajo', titulo: 'Tu carpeta', ayuda: 'Directorio de trabajo: donde editas', vacio: 'Sin archivos' },
-  { id: 'staging', titulo: 'Staging', ayuda: 'El andén: lo que irá en el próximo commit', vacio: 'Andén vacío', llega: 'git add' },
+  { id: 'staging', titulo: 'Staging', ayuda: 'Lo que irá en el próximo commit', vacio: 'Nada preparado', llega: 'git add' },
   { id: 'repositorio', titulo: 'Repositorio', ayuda: 'Lo guardado en el último commit', vacio: 'Nada guardado', llega: 'git commit' },
   { id: 'github', titulo: 'GitHub', ayuda: 'La copia que comparte el equipo', vacio: 'Vacío', llega: 'git push' },
 ];
@@ -114,7 +114,7 @@ function crearZonas(contenedor, cajon, alAbrirArchivo, alAbrirGithub) {
     }
     foto = ahora;
 
-    // Las figuras cambian con lo que contienen: cajas en el andén, discos en el depósito.
+    // Las figuras cambian con lo que contienen: cajas en staging, discos en el repositorio.
     const cantidades = {
       trabajo: reparto.trabajo.length, staging: reparto.staging.length, github: reparto.github.length,
       repositorio: commitActual(git) ? ancestros(git, commitActual(git).id).size : 0,

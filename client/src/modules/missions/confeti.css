@@ -1,0 +1,8 @@
+.confeti {
+  position: fixed; z-index: 4; left: var(--x); top: 70px; width: 8px; height: 13px; border-radius: 2px;
+  background: var(--color); pointer-events: none; opacity: 0; animation: caer var(--tiempo) ease-out;
+}
+@keyframes caer {
+  from { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--viento), var(--caida)) rotate(var(--giro)); }
+}

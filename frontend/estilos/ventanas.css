@@ -1,13 +1,13 @@
 /* ---------- Ventanas ---------- */
 
-dialog { border: 0; border-radius: 10px; padding: 22px; width: min(560px, calc(100vw - 32px)); color: var(--tinta); }
-dialog::backdrop { background: rgb(16 24 32 / .6); }
-dialog h2 { font-size: 22px; margin-bottom: 12px; overflow-wrap: anywhere; }
-#editor-texto { width: 100%; height: 240px; font: 16px/1.5 var(--codigo); padding: 10px; border: 2px solid var(--borde); border-radius: 6px; margin-bottom: 12px; resize: vertical; }
+dialog { background: var(--panel); border: 1px solid var(--borde-fuerte); border-radius: 12px; padding: 22px; width: min(560px, calc(100vw - 32px)); color: var(--texto); box-shadow: var(--sombra-alta), var(--filo); }
+dialog::backdrop { background: rgb(2 4 7 / .74); }
+dialog h2 { font-size: 21px; margin-bottom: 12px; overflow-wrap: anywhere; }
+#editor-texto { width: 100%; height: 240px; font: 16px/1.5 var(--codigo); color: var(--texto); background: var(--terminal); padding: 10px; border: 1px solid var(--borde-fuerte); border-radius: 7px; margin-bottom: 12px; resize: vertical; }
 .conflicto { margin-bottom: 8px; }
 .conflicto-lados { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
-.conflicto-lados > div { border: 2px solid var(--linea); border-radius: 6px; padding: 8px 10px; min-width: 0; display: flex; flex-direction: column; }
-.conflicto-lados > div + div { border-color: #1769b5; }
+.conflicto-lados > div { border: 1px solid var(--naranja); border-radius: 7px; padding: 8px 10px; min-width: 0; display: flex; flex-direction: column; background: var(--fondo); }
+.conflicto-lados > div + div { border-color: var(--azul); }
 .conflicto pre { flex: 1; margin: 6px 0 10px; font: 14px/1.45 var(--codigo); white-space: pre-wrap; overflow-wrap: anywhere; }
 .conflicto > p:last-child { margin-top: 10px; }
 #mapa .botones { margin-top: 14px; }
@@ -17,51 +17,55 @@ dialog h2 { font-size: 22px; margin-bottom: 12px; overflow-wrap: anywhere; }
 #commit-cambios { max-height: 50vh; overflow-y: auto; margin-bottom: 14px; }
 
 #quiz-cuerpo { margin-bottom: 14px; }
-.quiz-numero { font-size: 14px; color: var(--tinta-suave); }
-.quiz-pregunta { font-size: 18px; font-weight: 700; margin: 4px 0 12px; }
+.quiz-numero { font: 13.5px var(--codigo); color: var(--texto-suave); }
+.quiz-pregunta { font-size: 18px; font-weight: 600; margin: 4px 0 12px; }
 .quiz-opciones { display: grid; gap: 8px; }
 .quiz-opciones button { text-align: left; font-weight: 400; font-size: 16px; padding: 11px 14px; border-color: var(--borde); }
-.quiz-opciones button:hover:not(:disabled) { border-color: var(--tinta); }
-.quiz-opciones .correcta { background: var(--verde-claro); border-color: var(--verde); opacity: 1; }
-.quiz-opciones .incorrecta { background: #fbe3e1; border-color: var(--rojo); opacity: 1; }
+.quiz-opciones button:hover:not(:disabled) { border-color: var(--azul); }
+.quiz-opciones .correcta { background: var(--fondo-verde); border-color: var(--verde); opacity: 1; }
+.quiz-opciones .incorrecta { background: var(--fondo-rojo); border-color: var(--rojo); opacity: 1; animation: sacudir .4s; }
+.quiz-opciones .correcta::before { content: "✓ "; color: var(--verde); font-weight: 700; }
+.quiz-opciones .incorrecta::before { content: "✗ "; color: var(--rojo); font-weight: 700; }
 .quiz-respuesta { margin-top: 12px; min-height: 48px; }
 
-#insignias-lista { display: grid; gap: 14px; margin-bottom: 16px; }
-#insignias-lista li { display: flex; gap: 18px; align-items: center; }
+#insignias-lista { display: grid; gap: 12px; margin-bottom: 16px; }
+#insignias-lista li { display: flex; gap: 16px; align-items: center; }
 #insignias-lista p { font-size: 15px; }
-#insignias-lista .estado { font-size: 13.5px; color: var(--tinta-suave); }
-#insignias-lista .ganada .estado { color: var(--verde); font-weight: 700; }
-/* El sello imita el letrero redondo de una estación */
-.sello { flex: none; width: 84px; height: 62px; display: grid; place-items: center; filter: grayscale(1); opacity: .4; position: relative; }
-.sello::before { content: ""; position: absolute; inset: 0 11px; border: 9px solid var(--linea); border-radius: 50%; }
-.sello span { position: relative; width: 100%; text-align: center; background: var(--tinta); color: #fff; font-weight: 700; font-size: 13px; line-height: 21px; }
-.ganada .sello { filter: none; opacity: 1; }
+#insignias-lista .estado { font-size: 13.5px; color: var(--texto-suave); }
+#insignias-lista .ganada .estado { color: var(--verde); font-weight: 600; }
+.sello { flex: none; width: 92px; padding: 14px 0; text-align: center; border: 1px dashed var(--borde-fuerte); border-radius: 8px; color: #7f8b98; font: 700 14px var(--codigo); }
+.ganada .sello { border: 1px solid var(--verde); background: var(--fondo-verde); color: var(--verde); box-shadow: var(--sombra), var(--filo); }
+
+#errores-lista { display: grid; gap: 10px; max-height: 56vh; overflow-y: auto; margin: 12px 0 16px; }
+#errores-lista li { border: 1px solid var(--borde); border-radius: 8px; padding: 10px 12px; background: var(--fondo); }
+#errores-lista code { overflow-wrap: anywhere; }
+#errores-lista .comando { display: block; width: fit-content; color: #ffb3ae; background: var(--fondo-rojo); }
+#errores-lista p { margin-top: 5px; }
+#errores-lista .donde { font-size: 13.5px; color: var(--texto-suave); }
 
 #chuleta { width: min(680px, calc(100vw - 32px)); }
 #chuleta[open] { display: flex; flex-direction: column; max-height: calc(100vh - 48px); height: 720px; }
-#buscar { width: 100%; font: 16px/1.4 var(--letra); padding: 10px 12px; margin: 4px 0 10px; border: 2px solid var(--tinta); border-radius: 6px; }
+#buscar { width: 100%; font: 16px/1.4 var(--letra); color: var(--texto); background: var(--terminal); padding: 10px 12px; margin: 4px 0 10px; border: 1px solid var(--borde-fuerte); border-radius: 7px; }
 #chuleta-lista { flex: 1; overflow-y: auto; margin-bottom: 14px; }
 #chuleta-lista h3 { font-size: 16px; margin: 12px 0 4px; }
-.receta { display: block; width: 100%; text-align: left; font-weight: 400; border: 0; border-top: 1px solid var(--borde); border-radius: 0; padding: 9px 4px; }
+.receta { display: block; width: 100%; text-align: left; font-weight: 400; background: none; border: 0; border-top: 1px solid var(--borde); border-radius: 0; padding: 9px 4px; }
 .receta code { display: block; width: fit-content; }
 .receta span { display: block; margin-top: 4px; }
 .receta:focus-visible { outline-offset: -3px; }
 
 #flujos { width: min(980px, calc(100vw - 32px)); }
 #flujos-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 26px; margin-bottom: 16px; }
-#flujos-lista section { border-top: 8px solid var(--linea); padding-top: 8px; }
-#flujos-lista section:nth-child(2) { border-color: #1769b5; }
-#flujos-lista section:nth-child(3) { border-color: var(--verde); }
+#flujos-lista h3 { font-family: var(--codigo); color: var(--naranja); }
+#flujos-lista section:nth-child(2) h3 { color: var(--azul); }
+#flujos-lista section:nth-child(3) h3 { color: var(--verde); }
 #flujos-lista p { margin-top: 8px; }
-#flujos-lista .conviene, #flujos-lista .no-conviene { border-radius: 6px; padding: 7px 11px; background: var(--verde-claro); }
-#flujos-lista .no-conviene { background: #fbe3e1; }
+#flujos-lista .conviene, #flujos-lista .no-conviene { border: 1px solid #2a7a3e; border-radius: 7px; padding: 7px 11px; background: var(--fondo-verde); }
+#flujos-lista .no-conviene { border-color: #a4373a; background: var(--fondo-rojo); }
 
 .anuncio {
-  position: fixed; left: 50%; top: 6px; z-index: 5;
-  width: max-content; max-width: calc(100vw - 32px);
-  background: var(--amarillo); color: var(--tinta); font-weight: 700;
-  border: 3px solid var(--tinta); border-radius: 8px; padding: 12px 20px;
-  transform: translate(-50%, -140px); visibility: hidden;
-  transition: transform .4s, visibility .4s;
+  position: fixed; left: 50%; top: 8px; z-index: 5; width: max-content; max-width: calc(100vw - 32px);
+  background: var(--panel-alto); border: 1px solid var(--verde); border-radius: 9px; padding: 12px 20px; font-weight: 600;
+  box-shadow: var(--sombra-alta); transform: translate(-50%, -140px); visibility: hidden; transition: transform .4s, visibility .4s;
 }
+.anuncio.malo { border-color: var(--rojo); background: var(--fondo-rojo); }
 .anuncio.visible { transform: translate(-50%, 0); visibility: visible; }

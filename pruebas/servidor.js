@@ -6,8 +6,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const http = require('http');
-const { crearServidor } = require('../backend/servidor');
-const { crearAlmacen } = require('../backend/progreso');
+const { crearServidor } = require('../backend/aplicacion');
+const { crearAlmacen } = require('../backend/almacen');
 
 const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'metro-git-'));
 const archivo = path.join(carpeta, 'datos', 'progreso.json');
@@ -31,22 +31,22 @@ test('entrega la página y todos los archivos que usa', async () => {
 });
 
 test('no entrega nada fuera del frontend', async () => {
-  for (const ruta of ['/CLAUDE.md', '/.git/config', '/backend/servidor.js', '/frontend/../backend/progreso.js', '/frontend/%2e%2e/.git/config', '/frontend/..%5c..%5cpackage.json', '/frontend', '/%zz']) {
+  for (const ruta of ['/CLAUDE.md', '/.git/config', '/backend/servidor.js', '/frontend/../backend/almacen.js', '/frontend/%2e%2e/.git/config', '/frontend/..%5c..%5cpackage.json', '/frontend', '/%zz']) {
     assert([400, 404].includes(await estadoDe(ruta)), ruta);
   }
 });
 
 test('guarda el progreso y lo devuelve', async () => {
   assert.deepEqual(await (await fetch(`${base}/api/progreso`)).json(), {});
-  const progreso = { completadas: { 'primer-dia': 100 }, quizzes: { 'quiz-1': 5 }, errores: 2, actual: 'primera-estacion', nombre: 'Ana' };
+  const progreso = { completadas: { 'primer-dia': 100 }, quizzes: { 'quiz-1': 5 }, errores: 2, fallos: [{ comando: 'git comit', motivo: 'No existe', mision: 'primer-dia' }], actual: 'primera-estacion', nombre: 'Ana' };
   assert.equal((await poner(JSON.stringify(progreso))).status, 200);
   assert.deepEqual(await (await fetch(`${base}/api/progreso`)).json(), progreso);
   assert(fs.existsSync(archivo));
 });
 
 test('descarta lo que no conoce y rechaza lo que no sirve', async () => {
-  const limpio = await (await poner(JSON.stringify({ completadas: { a: 100, b: 'x', c: 9999 }, raro: 1 }))).json();
-  assert.deepEqual(limpio, { completadas: { a: 100 }, quizzes: {}, errores: 0, actual: '', nombre: '' });
+  const limpio = await (await poner(JSON.stringify({ completadas: { a: 100, b: 'x', c: 9999 }, raro: 1, fallos: ['x', null, { comando: 5 }] }))).json();
+  assert.deepEqual(limpio, { completadas: { a: 100 }, quizzes: {}, errores: 0, fallos: [], actual: '', nombre: '' });
   assert.equal((await poner('{mal')).status, 400);
   assert.equal((await poner('[]')).status, 400);
   assert.equal((await poner('{}', 'text/plain')).status, 415);

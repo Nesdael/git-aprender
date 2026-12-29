@@ -18,12 +18,12 @@
 //   aviso       si te desvías, dice cómo volver
 
 const NIVELES = [
-  { numero: 1, titulo: 'Git básico', color: '#e0322b' },
-  { numero: 2, titulo: 'Deshacer', color: '#a65300' },
-  { numero: 3, titulo: 'Ramas', color: '#137a4b' },
-  { numero: 4, titulo: 'Remotos y GitHub', color: '#8e3ba0' },
-  { numero: 5, titulo: 'Gitflow', color: '#1769b5' },
-  { numero: 6, titulo: 'Buenas prácticas', color: '#0b7480' },
+  { numero: 1, titulo: 'Git básico', color: '#f4633a' },
+  { numero: 2, titulo: 'Deshacer', color: '#e3b341' },
+  { numero: 3, titulo: 'Ramas', color: '#3fb950' },
+  { numero: 4, titulo: 'Remotos y GitHub', color: '#b48cf2' },
+  { numero: 5, titulo: 'Gitflow', color: '#58a6ff' },
+  { numero: 6, titulo: 'Buenas prácticas', color: '#39c5cf' },
 ];
 
 // Cada nivel añade sus misiones a esta lista, en su propio archivo.

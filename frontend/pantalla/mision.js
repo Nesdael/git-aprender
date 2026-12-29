@@ -26,6 +26,8 @@ function empezarMision(id) {
   guardarProgreso();
 
   $('salida').replaceChildren();
+  quitarError();
+  marcarTerminal('listo');
   imprimirNota('Escribe tus comandos aquí abajo y pulsa Enter. Con `help` ves los que hay.', 'ayuda');
   mostrarCurso();
   actualizar(false);
@@ -138,8 +140,9 @@ function pasoSiguiente() {
   return siguiente ? { mision: siguiente } : null;
 }
 
+// Mira si el último cambio completó algo. Devuelve el aviso, si te desviaste.
 function comprobarMision() {
-  if (terminada || mision.libre) return;
+  if (terminada || mision.libre) return '';
   const antes = logrados.filter(Boolean).length;
   const vera = mision.companero?.(git); // la compañera responde a lo que hiciste
   if (vera) {
@@ -147,14 +150,18 @@ function comprobarMision() {
     if (matchMedia('(max-width: 899px)').matches) anunciar(`Vera: ${vera}`); // allí la terminal puede no verse
   }
   logrados = revisarObjetivos(mision, git, logrados);
-  if (logrados.every(Boolean)) return completarMision();
+  if (logrados.every(Boolean)) {
+    completarMision();
+    return '';
+  }
 
   if (logrados.filter(Boolean).length > antes) {
     const { texto } = mision.objetivos[objetivoActual()];
     imprimirNota(`¡Bien! Ahora: ${texto[0].toLowerCase()}${texto.slice(1)}.`, 'logro');
   }
-  const aviso = mision.aviso?.(git, logrados);
+  const aviso = mision.aviso?.(git, logrados) ?? '';
   if (aviso) imprimirNota(aviso, 'explicacion');
+  return aviso;
 }
 
 function completarMision() {
@@ -179,7 +186,7 @@ function completarMision() {
   }));
 }
 
-// Unos papelitos de colores que caen sobre el mapa.
+// Unos papelitos de colores que caen sobre la escena.
 function celebrar() {
   if (sinMovimiento.matches) return;
   const zona = $('taller').querySelector('.escenario').getBoundingClientRect();

@@ -4,7 +4,8 @@ const CLAVE = 'metro-git';
 const progresoNuevo = () => ({
   completadas: {},             // misión -> puntos
   quizzes: {},                 // quiz -> aciertos
-  errores: 0,
+  errores: 0,                  // cuántas veces, en total
+  fallos: [],                  // los últimos: { comando, motivo, mision }
   actual: MISIONES[0].id,
   nombre: '',
 });
@@ -64,6 +65,7 @@ async function traerDelServidor() {
 }
 
 function mostrarAvance() {
+  contarErrores();
   const hechas = MISIONES.filter((m) => tiene(progreso.completadas, m.id));
   $('avance-texto').textContent = `${hechas.length} de ${MISIONES.length} misiones`;
   $('barra-relleno').style.width = `${(hechas.length / MISIONES.length) * 100}%`;

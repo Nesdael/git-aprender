@@ -30,7 +30,7 @@ function mostrarPregunta() {
         if (j === actual.correcta) b.classList.add('correcta');
       });
       if (!acierto) boton.classList.add('incorrecta');
-      escribir(respuesta, `${acierto ? '¡Correcto!' : 'No es esa.'} ${actual.porque}`);
+      escribir(respuesta, `${acierto ? '¡Correcto!' : 'Incorrecto.'} ${actual.porque}`);
       $('quiz-seguir').hidden = false;
       $('quiz-seguir').focus();
     });
@@ -56,7 +56,7 @@ function terminarQuiz() {
   $('quiz-cuerpo').replaceChildren(
     crear('p', 'quiz-pregunta', `${aciertos} de ${total} aciertos: ${aciertos * PUNTOS_PREGUNTA} puntos`),
     crear('p', '', aciertos === total ? '¡Pleno! Dominas este nivel.' : 'Puedes repetirlo cuando quieras desde «Misiones». Se guarda tu mejor resultado.'),
-    ...(siguiente ? [] : [crear('p', '', 'Este es el final de la línea: ya conoces Git, GitHub y Gitflow. Para seguir practicando tienes el modo libre.')])
+    ...(siguiente ? [] : [crear('p', '', 'Ya conoces Git, GitHub y Gitflow. Para seguir practicando tienes el modo libre.')])
   );
   $('quiz-seguir').textContent = siguiente ? 'Ir al siguiente nivel' : 'Volver a la terminal';
 }

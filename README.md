@@ -1,6 +1,6 @@
 # Metro Git
 
-Un juego para aprender Git, GitHub y Gitflow desde cero, con una terminal simulada y un mapa que se mueve con cada comando.
+Un juego para aprender Git, GitHub y Gitflow desde cero, con una terminal simulada y un dibujo del historial que se mueve con cada comando.
 
 ## Cómo abrirlo
 
@@ -15,11 +15,14 @@ index.html              la página; carga todo en orden
 frontend/
   motor/                Git y GitHub simulados. No sabe nada de la pantalla
   contenido/            misiones por nivel, quizzes, insignias y chuleta
-  pantalla/             lo que se ve: mapa, figuras, terminal, guía, ventanas
+  pantalla/             lo que se ve: historial, figuras, terminal, guía, errores, ventanas
   estilos/              el CSS, separado igual
 backend/
-  servidor.js           entrega la página y atiende /api/progreso
-  progreso.js           valida y guarda el progreso en un archivo
+  servidor.js           arranca: puerto, red y navegador
+  aplicacion.js         recibe cada petición y la lleva a su ruta
+  rutas/                pagina.js entrega el frontend; progreso.js atiende /api/progreso
+  validar.js            revisa que los datos que llegan tengan sentido
+  almacen.js            lee y escribe el archivo con el progreso
 pruebas/                comprueban el juego y el servidor
 ```
 
@@ -34,7 +37,8 @@ Lo que pasa cuando escribes un comando:
 1. `pantalla/terminal.js` lee la línea y se la da al motor.
 2. `motor/consola.js` y `motor/git.js` cambian el repositorio simulado y devuelven la respuesta.
 3. `pantalla/mision.js` mira si el objetivo quedó cumplido.
-4. `pantalla/zonas.js` y `pantalla/mapa.js` animan lo que cambió.
+4. Si te equivocaste, `pantalla/errores.js` lo muestra, lo explica y lo apunta.
+5. `pantalla/zonas.js` y `pantalla/mapa.js` animan lo que cambió.
 
 ## Dónde cambiar cada cosa
 

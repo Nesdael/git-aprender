@@ -1,63 +1,66 @@
-/* Inspirado en la señalización de un metro: letreros oscuros, una línea roja
-   y mucho blanco. Los colores se cambian aquí. */
+/* Aspecto de terminal y de GitHub en modo oscuro. Los colores se cambian aquí. */
 :root {
-  --tinta: #24303c;
-  --tinta-suave: #5b6470;
-  --fondo: #f0ece2;
-  --suelo: #fbf9f4;        /* piso de la escena */
-  --rejilla: #f0ebdf;
-  --papel: #fffefb;
-  --borde: #d8d1c1;
-  --linea: #e0322b;        /* línea main */
-  --amarillo: #ffd23f;
-  --verde: #137a4b;
-  --verde-claro: #ddf3e6;
-  --rojo: #b3231d;
-  --letra: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --codigo: "Cascadia Mono", Consolas, Menlo, "DejaVu Sans Mono", monospace;
-  color-scheme: light;
+  --fondo: #0a0d12;
+  --panel: #12171f;
+  --panel-alto: #1c232e;    /* botones y piezas que sobresalen */
+  --terminal: #05070a;
+  --borde: #2f3845;
+  --borde-fuerte: #4a5564;
+  --texto: #e6edf3;
+  --texto-suave: #9aa5b1;
+  --naranja: #f4633a;       /* el color de Git, y de la rama main */
+  --verde: #3fb950;
+  --verde-boton: #1f7a34;
+  --rojo: #ff6b63;
+  --ambar: #e3b341;
+  --azul: #58a6ff;
+  --morado: #b48cf2;
+  /* Fondos teñidos para avisos */
+  --fondo-verde: #10291a;
+  --fondo-rojo: #33151a;
+  --fondo-ambar: #2c2310;
+  --fondo-azul: #10233d;
+  /* La luz viene de arriba a la izquierda */
+  --sombra: 0 1px 2px rgb(0 0 0 / .5), 4px 10px 24px rgb(0 0 0 / .45);
+  --sombra-alta: 0 2px 4px rgb(0 0 0 / .6), 10px 28px 70px rgb(0 0 0 / .7);
+  --filo: inset 0 1px 0 rgb(255 255 255 / .06);
+  --letra: -apple-system, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --codigo: "Cascadia Code", "Cascadia Mono", Consolas, Menlo, "DejaVu Sans Mono", monospace;
+  color-scheme: dark;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; scrollbar-color: var(--borde-fuerte) transparent; }
 [hidden] { display: none !important; }
 h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 
-body {
-  margin: 0;
-  background: var(--fondo);
-  color: var(--tinta);
-  font: 16px/1.5 var(--letra);
-}
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 15.5px/1.55 var(--letra); }
 
 code {
-  font-family: var(--codigo);
-  font-size: .92em;
-  background: #edf1f4;
-  border-radius: 3px;
-  padding: .08em .32em;
-  overflow-wrap: anywhere;
+  font-family: var(--codigo); font-size: .9em; color: #a5d6ff;
+  background: rgb(110 130 155 / .2); border-radius: 5px; padding: .12em .38em; overflow-wrap: anywhere;
 }
 
 button {
-  font: 700 15px/1.2 var(--letra);
-  color: var(--tinta);
-  background: var(--papel);
-  border: 2px solid var(--tinta);
-  border-radius: 8px;
-  padding: 9px 14px;
-  cursor: pointer;
+  font: 600 14.5px/1.2 var(--letra); color: var(--texto);
+  background: var(--panel-alto); border: 1px solid var(--borde-fuerte); border-radius: 7px;
+  padding: 9px 14px; cursor: pointer;
 }
-/* Los botones de acción tienen grosor y se hunden al pulsarlos */
-.botones button, .poner, .panel-github .principal { box-shadow: 0 3px 0 var(--tinta); }
-.botones button:active:not(:disabled), .poner:active { transform: translateY(3px); box-shadow: none; }
-button:hover:not(:disabled) { background: #edf1f4; }
+button:hover:not(:disabled) { background: #2a3442; }
 button:disabled { opacity: .5; cursor: default; }
-button.principal { background: var(--amarillo); }
-button.principal:hover:not(:disabled) { background: #ffdf70; }
-:focus-visible { outline: 3px solid #1a73c9; outline-offset: 2px; }
+button.principal { background: var(--verde-boton); border-color: #37a350; color: #fff; }
+button.principal:hover:not(:disabled) { background: #248a3c; }
+.botones button, .poner, .panel-github .principal { box-shadow: var(--sombra), var(--filo); }
+.botones button:active:not(:disabled), .poner:active { transform: translateY(1px); box-shadow: none; }
+:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
 #mision-titulo:focus { outline: none; }
 
-.botones { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 3px; }
+.botones { display: flex; flex-wrap: wrap; gap: 8px; }
 .oculto-svg { position: absolute; }
 .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Sacudida corta: algo salió mal */
+@keyframes sacudir {
+  20% { transform: translateX(-7px); } 40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); } 80% { transform: translateX(2px); }
+}

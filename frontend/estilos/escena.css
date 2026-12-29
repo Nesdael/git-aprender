@@ -2,125 +2,118 @@
 
 .taller { display: grid; gap: 10px; min-width: 0; }
 .panel { min-width: 0; }
+/* El suelo tiene una zona iluminada, para que las sombras se noten */
 .escenario {
-  min-width: 0; border: 1px solid var(--borde); border-radius: 10px;
-  background-color: var(--suelo);
-  /* rejilla en perspectiva */
-  background-image: repeating-linear-gradient(30deg, var(--rejilla) 0 1px, transparent 1px 30px),
-    repeating-linear-gradient(-30deg, var(--rejilla) 0 1px, transparent 1px 30px);
+  min-width: 0; border: 1px solid var(--borde); border-radius: 10px; box-shadow: var(--sombra), var(--filo);
+  background: radial-gradient(ellipse 85% 60% at 45% 18%, #323d4d, #1b222d 70%, #151b24);
 }
-.panel-dibujo { position: relative; display: flex; flex-direction: column; }
-.rotulo { padding: 4px 16px 0; font-size: 14.5px; }
-.rotulo span { font-weight: 400; color: var(--tinta-suave); font-size: 13px; margin-left: 6px; }
+.panel-dibujo { position: relative; display: flex; flex-direction: column; background: rgb(9 12 17 / .72); border-top: 1px solid var(--borde); border-radius: 0 0 9px 9px; }
+.rotulo { padding: 8px 14px 0; font: 600 13.5px/1.4 var(--codigo); }
+.rotulo span { font: 13px var(--letra); color: var(--texto-suave); margin-left: 8px; }
+.nota-dibujo { font-size: 13.5px; color: var(--texto-suave); padding: 2px 14px 0; }
 .lienzo { overflow: auto; flex: 1; display: flex; }
 #dibujo { display: block; flex: none; min-width: 100%; margin: auto 0; }
 
 .pieza { transition: transform .7s cubic-bezier(.4, 0, .2, 1), opacity .7s; }
 .aparece { animation: aparecer .45s ease-out; transform-origin: 0 0; }
 @keyframes aparecer { from { opacity: 0; transform: scale(.4); } }
-
-.via { fill: none; stroke: var(--linea); stroke-width: 10; transition: d .7s cubic-bezier(.4, 0, .2, 1); }
-.canto { filter: brightness(.66); }
-.brillo { stroke: #fff; stroke-width: 2; opacity: .45; }
-.fuera .brillo { display: none; }
 .pieza:has(.via) .aparece { animation-name: asomar; }
 @keyframes asomar { from { opacity: 0; } }
-.fuera { opacity: .42; }
-.fuera .via { stroke: #6b7a89; stroke-dasharray: 9 7; stroke-width: 6; }
-.nota-dibujo { font-size: 13.5px; color: var(--tinta-suave); padding: 2px 18px 0; }
-.via-pendiente { stroke: var(--borde); stroke-width: 8; stroke-dasharray: 14 10; }
-.estacion { fill: #fff; stroke: var(--tinta); stroke-width: 2.5; }
-.sombra { fill: var(--tinta); opacity: .1; }
-.estacion-brillo { fill: #fff; opacity: .45; }
-.letrero-canto { fill: var(--tinta); stroke: var(--tinta); stroke-width: 2; }
-.estacion-canto { stroke: var(--tinta); stroke-width: 2.5; }
-.estacion-centro { fill: var(--color); stroke: var(--tinta); stroke-width: 1.5; }
+
+.via { fill: none; stroke: var(--naranja); stroke-width: 5; transition: d .7s cubic-bezier(.4, 0, .2, 1); }
+.via-sombra { stroke: #000; stroke-width: 7; opacity: .55; }
+.fuera { opacity: .45; }
+.fuera .via { stroke: #8b96a3; stroke-dasharray: 7 6; stroke-width: 3; }
+.fuera .via-sombra { display: none; }
+.via-pendiente { stroke: var(--borde-fuerte); stroke-width: 3; stroke-dasharray: 10 9; }
+
+.nodo { fill: #0d1219; stroke: var(--color); stroke-width: 4; }
+.nodo-centro { fill: var(--color); }
+.actual .nodo { stroke-width: 5; }
+.nodo-pendiente { fill: none; stroke: var(--borde-fuerte); stroke-width: 3; stroke-dasharray: 5 5; }
 .tocable { cursor: pointer; }
-.tocable:hover .estacion { fill: #fff3c4; }
+.tocable:hover .nodo { fill: #2a3442; }
 .tocable:focus { outline: none; }
-.tocable:focus-visible .estacion { stroke: #1a73c9; stroke-width: 5; }
-.estacion-pendiente { fill: #fff; stroke: #93a2b0; stroke-width: 4; stroke-dasharray: 6 5; }
-#dibujo text { text-anchor: middle; font-family: var(--letra); fill: var(--tinta); font-size: 14.5px; }
-#dibujo .estacion-id { font-family: var(--codigo); font-weight: 700; }
-#dibujo .estacion-mensaje { fill: var(--tinta-suave); }
-/* Borde blanco para que las vías no tapen el texto */
-#dibujo .estacion-id, #dibujo .estacion-mensaje { paint-order: stroke; stroke: var(--suelo); stroke-width: 5px; stroke-linejoin: round; }
-#dibujo .nota { text-anchor: start; font-size: 15px; fill: var(--tinta-suave); }
-.poste { stroke: var(--tinta); stroke-width: 3; }
-.etiqueta { fill: var(--amarillo); stroke: var(--tinta); stroke-width: 2; }
-#dibujo .etiqueta-texto { font-weight: 700; }
-.remota { fill: #fff; stroke: #51606f; stroke-width: 2; }
-#dibujo .remota-texto { font-weight: 700; fill: #51606f; }
-.rama { stroke: var(--tinta); stroke-width: 2; }
-#dibujo .rama-texto { fill: #fff; font-weight: 700; font-size: 14px; }
-#dibujo .head-texto { text-anchor: start; font-weight: 700; }
+.tocable:focus-visible .nodo { stroke: #fff; }
+
+#dibujo text { text-anchor: middle; font-family: var(--letra); fill: var(--texto); font-size: 14.5px; }
+#dibujo .commit-id { font-family: var(--codigo); font-weight: 700; fill: var(--ambar); }
+#dibujo .commit-mensaje { fill: #b6c0cb; }
+/* Borde oscuro para que las líneas no tapen el texto */
+#dibujo .commit-id, #dibujo .commit-mensaje { paint-order: stroke; stroke: #0e131a; stroke-width: 5px; stroke-linejoin: round; }
+#dibujo .nota { text-anchor: start; font-size: 15px; fill: var(--texto-suave); }
+
+/* Las ramas y etiquetas se ven como las de GitHub: borde de color y fondo teñido */
+.poste { stroke: var(--color); stroke-width: 2; }
+.rotulo-sombra { fill: #000; opacity: .5; }
+.rotulo-fondo { fill: #0e131a; }
+.rama, .etiqueta, .remota { fill: var(--color); fill-opacity: .24; stroke: var(--color); stroke-width: 1.5; }
+.remota { fill-opacity: .1; stroke-dasharray: 5 3; }
+#dibujo .rama-texto, #dibujo .etiqueta-texto, #dibujo .remota-texto { font: 700 13.5px var(--codigo); fill: #fff; }
+#dibujo .remota-texto { fill: #c3ccd6; }
+.head { fill: var(--texto); }
+#dibujo .head-texto { font: 700 13.5px var(--codigo); fill: #0a0d12; }
+.head-cursor { fill: #0a0d12; animation: parpadear 1.1s steps(1) infinite; }
+@keyframes parpadear { 50% { opacity: 0; } }
 
 /* ---------- Zonas ---------- */
 
-.zonas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 8px 12px 10px; }
+.zonas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 10px 12px 12px; }
 .zonas.con-github { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .zonas:not(.con-github) .zona-github { display: none; }
 .zona { position: relative; text-align: center; transition: opacity .5s; }
-.sin-git .zona-staging, .sin-git .zona-repositorio { opacity: .4; }
-.pedestal { height: 150px; }
+.zona-trabajo { --color: var(--azul); }
+.zona-staging { --color: var(--ambar); }
+.zona-repositorio { --color: var(--verde); }
+.zona-github { --color: var(--morado); }
+.sin-git .zona-staging, .sin-git .zona-repositorio { opacity: .35; }
+.pedestal { height: 156px; }
 .figura { display: block; height: 100%; margin: 0 auto; overflow: visible; }
-/* El nombre cuelga de la plataforma, como un cartel */
-.zona h3 {
-  position: relative; width: fit-content; margin: -14px auto 0; padding: 2px 13px;
-  background: var(--papel); border: 2px solid var(--tinta); border-radius: 14px; box-shadow: 0 3px 0 var(--tinta);
-  font-size: 14.5px; line-height: 1.3;
-}
-.zona p { margin-top: 7px; font-size: 12.5px; line-height: 1.3; color: var(--tinta-suave); }
-.zona ul { display: grid; gap: 5px; margin-top: 9px; }
-.zona-vacia { font-size: 13px; color: var(--tinta-suave); border: 2px dashed var(--borde); border-radius: 6px; padding: 4px 8px; background: var(--suelo); }
+.zona h3 { font: 700 14.5px/1.4 var(--codigo); color: var(--color); }
+.zona p { font-size: 13px; line-height: 1.35; color: #b6c0cb; }
+.zona ul { display: grid; gap: 5px; margin-top: 7px; }
+.zona-vacia { font-size: 13px; color: var(--texto-suave); border: 1px dashed var(--borde-fuerte); border-radius: 6px; padding: 4px 8px; }
 
 /* El comando que lleva los archivos de una plataforma a la siguiente */
 .flecha {
-  position: absolute; left: -5px; top: 14px; transform: translateX(-50%); z-index: 1;
-  background: var(--papel); border: 2px solid var(--tinta); border-radius: 14px; padding: 2px 10px;
-  font: 700 12.5px/1.45 var(--codigo); white-space: nowrap; box-shadow: 0 3px 0 var(--tinta);
-}
-/* La cinta por la que viajan */
-.cinta {
-  position: absolute; top: 82px; left: calc(-50% + 78px); right: calc(50% + 82px); height: 10px;
-  border: 2px solid var(--tinta); border-radius: 6px;
-  background: repeating-linear-gradient(100deg, #fff6d6 0 9px, var(--amarillo) 9px 18px);
+  position: absolute; left: -5px; top: 18px; transform: translateX(-50%); z-index: 1;
+  background: var(--terminal); border: 1px solid var(--borde-fuerte); border-radius: 6px; padding: 3px 9px;
+  font: 700 12.5px/1.4 var(--codigo); white-space: nowrap; box-shadow: var(--sombra);
 }
 .flecha::after { content: " →"; }
 .flecha.vuelta::after { content: ""; }
 .flecha.vuelta::before { content: "← "; }
-.encendida .flecha { animation: encender 1.8s ease-out; }
-.encendida .cinta { animation: correr 1.4s linear; }
-@keyframes encender {
-  0%, 60% { background: var(--amarillo); }
-  20% { background: var(--amarillo); transform: translateX(-50%) scale(1.18); }
+/* El cable por el que viajan */
+.cinta {
+  position: absolute; top: 90px; left: calc(-50% + 82px); right: calc(50% + 84px); height: 6px; border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #0c1016 0 7px, #596677 7px 14px); box-shadow: 0 6px 8px rgb(0 0 0 / .55);
 }
-@keyframes correr { to { background-position: 110px 0; } }
+.encendida .cinta { background-image: repeating-linear-gradient(90deg, #0c1016 0 7px, var(--color) 7px 14px); animation: correr 1.6s linear; }
+.encendida .flecha { border-color: var(--color); color: var(--color); animation: encender 1.6s ease-out; }
+@keyframes encender { 20% { transform: translateX(-50%) scale(1.16); } }
+@keyframes correr { to { background-position: 140px 0; } }
 .paquete { position: fixed; z-index: 4; width: 44px; height: 44px; pointer-events: none; }
 
 .ficha {
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px;
-  width: 100%; text-align: left; font-weight: 400;
-  border: 2px solid var(--tinta); border-radius: 6px;
-  background: var(--papel);
-  padding: 2px 8px 3px;
-  position: relative;
+  position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px;
+  width: 100%; padding: 3px 8px; text-align: left; font-weight: 400;
+  background: var(--panel); border: 1px solid var(--borde-fuerte); border-radius: 6px;
+  box-shadow: 0 1px 1px rgb(0 0 0 / .5), 2px 4px 8px rgb(0 0 0 / .35);
 }
 .ficha-nombre { font: 13px/1.4 var(--codigo); overflow-wrap: anywhere; }
-.ficha-estado { font-size: 12px; color: var(--tinta-suave); }
-.ficha[data-estado="sin seguimiento"], .ficha[data-estado="modificado"], .ficha[data-estado="borrado"] { border-color: var(--rojo); }
-.ficha[data-estado="al día"], .ficha[data-estado="sin Git"], .ficha[data-estado="rama"] { border-color: var(--borde); }
+.ficha-estado { font-size: 12px; color: var(--texto-suave); }
+.ficha[data-estado="sin seguimiento"], .ficha[data-estado="modificado"], .ficha[data-estado="borrado"] { border-color: #b8474a; }
 .ficha[data-estado="sin seguimiento"] .ficha-estado,
 .zona-trabajo .ficha[data-estado="modificado"] .ficha-estado,
 .ficha[data-estado="borrado"] .ficha-estado { color: var(--rojo); }
 .ficha[data-estado="borrado"] .ficha-nombre { text-decoration: line-through; }
-.zona-staging .ficha { background: #fff3c4; border-color: #e2a800; z-index: 1; }
-.zona-staging .ficha .ficha-estado { color: var(--tinta-suave); }
-.zona-repositorio .ficha { background: var(--verde-claro); border-color: #7fc3a0; z-index: 1; }
-.ficha[data-estado="novedades"] { background: var(--amarillo); border-color: var(--tinta); }
-.ficha[data-estado="novedades"] .ficha-estado { color: var(--tinta); font-weight: 700; }
-
-.ficha[data-estado="conflicto"] { border-color: var(--rojo); background: #fbe3e1; }
+.zona-staging .ficha { background: var(--fondo-ambar); border-color: #a07b27; z-index: 1; }
+.zona-staging .ficha .ficha-estado { color: var(--ambar); }
+.zona-repositorio .ficha { background: var(--fondo-verde); border-color: #2a7a3e; z-index: 1; }
+.zona-repositorio .ficha-estado { color: var(--verde); }
+.ficha[data-estado="novedades"] { background: #2a1f42; border-color: var(--morado); }
+.ficha[data-estado="novedades"] .ficha-estado { color: var(--morado); font-weight: 700; }
+.ficha[data-estado="conflicto"] { background: var(--fondo-rojo); border-color: var(--rojo); }
 .ficha[data-estado="conflicto"] .ficha-estado { color: var(--rojo); font-weight: 700; }
-.ficha[data-estado="ignorado"] { border-style: dashed; background: #f3f5f7; }
-.cajon { margin: 0 12px 8px; background: #fff3c4; border-radius: 6px; padding: 5px 12px; font-size: 14px; overflow-wrap: anywhere; }
+.ficha[data-estado="ignorado"] { border-style: dashed; }
+.cajon { margin: 0 12px 8px; background: var(--fondo-azul); border: 1px solid #2b5a94; border-radius: 6px; padding: 5px 12px; font-size: 14px; overflow-wrap: anywhere; }

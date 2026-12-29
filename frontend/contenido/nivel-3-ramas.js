@@ -43,7 +43,7 @@ MISIONES.push(
     ],
     aviso(git) {
       return tiene(archivosEn(git, 'main'), 'linea2.txt')
-        ? 'La línea 2 acabó en `main`: el tren no estaba en la otra rama. Pulsa «Reiniciar misión».' : '';
+        ? 'La línea 2 acabó en `main`: HEAD no estaba en la otra rama. Pulsa «Reiniciar misión».' : '';
     },
     final: '`linea2.txt` desapareció de la carpeta, pero está a salvo en su rama. Atajo útil: `git switch -c nombre` crea la rama y te lleva a ella.',
   },
@@ -279,7 +279,7 @@ MISIONES.push(
       },
       {
         texto: 'Viaja al commit anterior',
-        idea: '`git switch --detach commit` lleva el tren a un commit concreto, sin rama. HEAD queda «suelto»: sirve para mirar el pasado.',
+        idea: '`git switch --detach commit` lleva HEAD a un commit concreto, sin rama. HEAD queda «suelto»: sirve para mirar el pasado.',
         pista: 'El commit anterior se llama `HEAD~1`.',
         solucion: 'git switch --detach HEAD~1',
         permanente: true,

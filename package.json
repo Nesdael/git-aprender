@@ -2,8 +2,14 @@
   "name": "git-aprender",
   "private": true,
   "description": "Un juego para aprender Git, GitHub y Gitflow",
+  "workspaces": [
+    "client"
+  ],
   "scripts": {
+    "dev": "npm run dev -w client",
+    "build": "npm run build -w client",
+    "test": "npm test -w client",
     "start": "node backend/servidor.js",
-    "test": "node pruebas/juego.js && node --test pruebas/servidor.js"
+    "test:anterior": "node pruebas/juego.js && node --test pruebas/servidor.js"
   }
 }

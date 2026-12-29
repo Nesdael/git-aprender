@@ -384,12 +384,14 @@ prueba('las insignias se ganan jugando', () => {
 
 prueba('el progreso de dos sitios se une sin perder puntos', () => {
   const { combinarProgreso } = vm.runInContext('({ combinarProgreso })', contexto);
-  const nuevo = { completadas: {}, quizzes: {}, errores: 0, actual: 'primer-dia', nombre: '' };
-  const otro = { completadas: { a: 80, b: 100 }, quizzes: { q: 3 }, errores: 4, actual: 'b', nombre: 'Ana' };
+  const nuevo = { completadas: {}, quizzes: {}, errores: 0, fallos: [], actual: 'primer-dia', nombre: '' };
+  const otro = { completadas: { a: 80, b: 100 }, quizzes: { q: 3 }, errores: 4, fallos: [{ comando: 'git comit' }], actual: 'b', nombre: 'Ana' };
   const unido = combinarProgreso({ ...nuevo, completadas: { a: 100 } }, otro);
   assert.equal(JSON.stringify(unido.completadas), '{"a":100,"b":100}');
   assert.equal(unido.actual, 'primer-dia');
   assert.equal(combinarProgreso(nuevo, otro).actual, 'b');
+  assert.equal(unido.fallos.length, 1);
+  assert.equal(combinarProgreso(unido, otro).fallos.length, 1); // no se repiten
   assert.equal(JSON.stringify(combinarProgreso(nuevo, {})), JSON.stringify(nuevo));
 });
 

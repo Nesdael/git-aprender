@@ -10,17 +10,27 @@ $('formulario').addEventListener('submit', (evento) => {
   posicion = historial.length;
   imprimir(`${$('indicador').textContent} ${linea}`, 'orden');
 
+  const antes = JSON.stringify({ ...git, registro: 0, vistos: 0 }); // para saber si el comando cambió algo
+  const pasosAntes = logrados.filter(Boolean).length;
   const respuesta = ejecutarLinea(git, linea);
   if (respuesta.accion?.tipo === 'limpiar') $('salida').replaceChildren();
-  for (const l of respuesta.lineas) {
-    if (typeof l === 'string') imprimir(l, respuesta.error ? 'error' : '');
-    else imprimir(l.texto, l.clase);
+  if (respuesta.error) {
+    imprimirFallo(respuesta);
+  } else {
+    for (const l of respuesta.lineas) imprimir(l.texto ?? l, l.clase);
+    if (respuesta.explicacion) imprimirNota(respuesta.explicacion, 'explicacion');
   }
-  if (respuesta.explicacion) imprimirNota(respuesta.explicacion, 'explicacion');
-  if (respuesta.error && !respuesta.conflicto) premiar(() => { progreso.errores++; });
+  const equivocacion = esEquivocacion(respuesta);
+  marcarTerminal(equivocacion ? 'error' : respuesta.error ? 'atencion' : 'bien');
+  if (equivocacion) apuntarFallo(linea, respuesta);
+  else quitarError();
 
-  comprobarMision();
+  const aviso = comprobarMision();
+  const avanzo = terminada || logrados.filter(Boolean).length > pasosAntes;
+  const cambio = antes !== JSON.stringify({ ...git, registro: 0, vistos: 0 });
+  if (!respuesta.error && cambio && !avanzo && !aviso && !mision.libre) avisarPendiente(linea);
   actualizar();
+  if (equivocacion) mostrarError(linea, respuesta);
   bajarTerminal();
   if (respuesta.accion?.tipo === 'editar') abrirEditor(respuesta.accion.archivo);
 });

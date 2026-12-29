@@ -25,9 +25,38 @@ EXTRAS
 - Una chuleta de comandos con buscador.
 
 TÉCNICO
-- HTML, CSS y JavaScript sin frameworks, sin backend y sin paso de compilación. Debe abrir con doble clic en index.html.
-- Pocos archivos y código sencillo, que yo pueda entender.
+- Frontend con React y TypeScript. Backend con Node.js.
+- Código sencillo, que yo pueda entender.
 - Que se vea bien en computador y en celular.
+
+ARQUITECTURA MODULAR
+Organizar por funcionalidad, no por tipo de archivo. Dos carpetas: client/ y server/.
+
+client/src/
+- app/: rutas y layout general.
+- modules/
+  - git-engine/: el git simulado en TypeScript puro, sin React.
+  - terminal/
+  - graph/: dibujo de commits y ramas, y las tres zonas.
+  - missions/: panel, datos de misiones y validaciones.
+  - progress/: puntos, insignias y ranking.
+  - cheatsheet/
+- shared/: componentes y utilidades que usen dos o más módulos.
+
+server/src/
+- modules/
+  - users/
+  - progress/
+  - ranking/
+- database/: conexión y migraciones.
+Cada módulo tiene su module, controller, service y dto.
+
+REGLAS DE MODULARIDAD
+- Cada módulo del frontend guarda sus componentes, lógica y tipos, y expone lo público en su index.ts.
+- Un módulo no importa archivos internos de otro, solo lo que exporta su index.ts.
+- git-engine no depende de ningún otro módulo y tiene pruebas.
+- Solo va a shared/ lo que ya se use en dos o más lugares.
+- No crees módulos ni carpetas vacías "para después".
 
 CÓMO TRABAJAR
 - Primero muéstrame un plan corto y espera mi aprobación.

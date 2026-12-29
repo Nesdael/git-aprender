@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Metro Git: aprende Git jugando</title>
   <meta name="description" content="Un juego para aprender Git, GitHub y Gitflow desde cero.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316202c'/%3E%3Cpath d='M0 16h32' stroke='%23e0322b' stroke-width='6'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%23f4633a'/%3E%3Cpath d='M9 7v14M9 14h4q6 0 6-5' fill='none' stroke='%230a0d12' stroke-width='2.4'/%3E%3Cg fill='%230a0d12'%3E%3Ccircle cx='9' cy='7' r='3'/%3E%3Ccircle cx='9' cy='21' r='3'/%3E%3Ccircle cx='19' cy='8' r='3'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="stylesheet" href="frontend/estilos/base.css">
   <link rel="stylesheet" href="frontend/estilos/estructura.css">
   <link rel="stylesheet" href="frontend/estilos/escena.css">
@@ -14,32 +14,23 @@
   <link rel="stylesheet" href="frontend/estilos/adaptable.css">
 </head>
 <body>
-  <!-- El tren se dibuja una vez aquí y se reutiliza con <use> -->
+  <!-- Dibujos que se reutilizan con <use> -->
   <svg width="0" height="0" class="oculto-svg" aria-hidden="true">
-    <linearGradient id="chapa" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d7dee4"/></linearGradient>
-    <linearGradient id="vidrio" x2=".4" y2="1"><stop stop-color="#fff3bf"/><stop offset="1" stop-color="#ffc933"/></linearGradient>
-    <symbol id="tren" viewBox="0 0 125 65">
-      <ellipse cx="60" cy="58" rx="54" ry="5" fill="#24303c" opacity=".16"/>
-      <g stroke="#24303c" stroke-width="2.4" stroke-linejoin="round">
-        <circle cx="28" cy="53" r="6" fill="#46525f"/><circle cx="82" cy="53" r="6" fill="#46525f"/>
-        <path d="M10 16 20 6q2-2 5-2h62q8 0 13 5l8 9z" fill="#f7f9fa"/>
-        <path d="M14 14h74q12 0 19 13l7 14q4 11-7 11H14q-8 0-8-8V22q0-8 8-8z" fill="url(#chapa)"/>
-        <path d="M6 38h107q4 6 2 8H6z" fill="#e0322b" stroke-width="1.6"/>
-        <path d="M14 20h17v13H14zM36 20h17v13H36zM58 20h17v13H58z" fill="url(#vidrio)" stroke-width="2"/>
-        <path d="M81 20h8q7 0 12 9l2 4H81z" fill="#bfe0f5" stroke-width="2"/>
-      </g>
-      <circle cx="108" cy="42" r="3" fill="#ffd23f"/>
-      <path d="M17 23l5-1-6 9zM39 23l5-1-6 9zM61 23l5-1-6 9z" fill="#fff" opacity=".8"/>
+    <symbol id="logo" viewBox="0 0 28 28">
+      <rect width="28" height="28" rx="7" fill="#f4633a"/>
+      <path d="M9 7v14M9 14h4q6 0 6-5" fill="none" stroke="#0a0d12" stroke-width="2.4"/>
+      <g fill="#0a0d12"><circle cx="9" cy="7" r="3"/><circle cx="9" cy="21" r="3"/><circle cx="19" cy="8" r="3"/></g>
     </symbol>
     <!-- Iconos del menú -->
     <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M5 5v14M5 8h6a4 4 0 0 1 4 4v2a4 4 0 0 0 4 4"/><circle cx="5" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="18" r="2"/></symbol>
     <symbol id="i-libre" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.400a1.5 1.5 0 0 0 1.3-2L14 9V3M7.5 15h9"/></symbol>
     <symbol id="i-chuleta" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/></symbol>
+    <symbol id="i-error" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19zM12 10v4M12 17v.1"/></symbol>
     <symbol id="i-insignia" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 21l5-2.500L17 21l-1.5-7"/></symbol>
   </svg>
 
   <header class="cabecera">
-    <h1><svg class="logo" aria-hidden="true"><use href="#tren"/></svg>Metro Git</h1>
+    <h1><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>Metro Git</h1>
     <div class="avance">
       <span id="avance-texto"></span>
       <div class="barra" aria-hidden="true"><div id="barra-relleno"></div></div>
@@ -50,6 +41,7 @@
       <button type="button" id="abrir-libre"><svg class="icono" aria-hidden="true"><use href="#i-libre"/></svg>Modo libre</button>
       <button type="button" id="abrir-chuleta"><svg class="icono" aria-hidden="true"><use href="#i-chuleta"/></svg>Chuleta</button>
       <button type="button" id="abrir-insignias"><svg class="icono" aria-hidden="true"><use href="#i-insignia"/></svg>Insignias</button>
+      <button type="button" id="abrir-errores"><svg class="icono" aria-hidden="true"><use href="#i-error"/></svg>Errores <span class="contador" id="errores-cuenta" hidden></span></button>
     </nav>
   </header>
 
@@ -58,13 +50,8 @@
 
     <!-- data-vista dice qué panel se ve: dibujo, zonas (solo en celular) o github -->
     <div class="taller" id="taller" data-vista="dibujo">
-      <div class="titular">
-        <p id="mision-nivel"></p>
-        <h2 id="mision-titulo" tabindex="-1"></h2>
-      </div>
-
       <div class="pestanas" id="pestanas">
-        <button type="button" data-ver="dibujo" aria-pressed="true">Mapa</button>
+        <button type="button" data-ver="dibujo" aria-pressed="true">Historial</button>
         <button type="button" data-ver="zonas" class="en-celular" aria-pressed="false">Archivos</button>
         <button type="button" data-ver="github" id="ver-github" aria-pressed="false" hidden>GitHub</button>
       </div>
@@ -76,9 +63,9 @@
         </section>
 
         <section class="panel panel-dibujo" aria-label="Historial del repositorio">
-          <h3 class="rotulo">Historial <span>Toca una estación para ver ese commit</span></h3>
-          <p class="nota-dibujo" id="nota-dibujo" hidden>Apagados: commits fuera de la línea. <code>git reflog</code> los recuerda.</p>
-          <div class="lienzo" id="lienzo" tabindex="0" role="group" aria-label="Plano del repositorio, se puede desplazar">
+          <h3 class="rotulo">git log --graph <span>Toca un commit para ver qué cambió</span></h3>
+          <p class="nota-dibujo" id="nota-dibujo" hidden>Apagados: commits que ya no están en ninguna rama. <code>git reflog</code> los recuerda.</p>
+          <div class="lienzo" id="lienzo" tabindex="0" role="group" aria-label="Dibujo del historial, se puede desplazar">
             <svg id="dibujo" role="group"></svg>
           </div>
         </section>
@@ -86,7 +73,8 @@
         <section class="panel panel-github" id="github" aria-label="GitHub simulado"></section>
       </div>
 
-      <section class="terminal" id="terminal" aria-label="Terminal">
+      <section class="terminal" id="terminal" aria-label="Terminal" data-estado="listo">
+        <div class="terminal-barra"><span>terminal: ~/metro</span><span id="estado">listo</span></div>
         <div class="salida" id="salida" role="log" tabindex="0" aria-label="Resultado de los comandos"></div>
         <form id="formulario" autocomplete="off">
           <label for="entrada" id="indicador"></label>
@@ -99,8 +87,13 @@
 
     <section class="guia" id="mision" aria-label="Guía de la misión">
       <div class="guia-texto">
+        <div class="titular">
+          <p id="mision-nivel"></p>
+          <h2 id="mision-titulo" tabindex="-1"></h2>
+        </div>
         <p id="mision-historia"></p>
         <p class="paso" id="paso"></p>
+        <div class="tarjeta-error" id="error" role="alert" hidden></div>
         <ol id="objetivos"></ol>
         <ul id="ideas" hidden></ul>
         <div aria-live="polite">
@@ -178,6 +171,16 @@
     <div class="botones"><button type="button" class="principal" data-cerrar>Cerrar</button></div>
   </dialog>
 
+  <dialog id="errores" aria-labelledby="errores-titulo">
+    <h2 id="errores-titulo">Tus errores</h2>
+    <p id="errores-resumen"></p>
+    <ul id="errores-lista"></ul>
+    <div class="botones">
+      <button type="button" class="principal" data-cerrar>Cerrar</button>
+      <button type="button" id="errores-limpiar">Vaciar la lista</button>
+    </div>
+  </dialog>
+
   <dialog id="quiz" aria-labelledby="quiz-titulo">
     <h2 id="quiz-titulo"></h2>
     <div id="quiz-cuerpo"></div>
@@ -218,6 +221,7 @@
   <script src="frontend/pantalla/zonas.js"></script>
   <script src="frontend/pantalla/pagina-github.js"></script>
   <script src="frontend/pantalla/mision.js"></script>
+  <script src="frontend/pantalla/errores.js"></script>
   <script src="frontend/pantalla/terminal.js"></script>
   <script src="frontend/pantalla/editor.js"></script>
   <script src="frontend/pantalla/temario.js"></script>
