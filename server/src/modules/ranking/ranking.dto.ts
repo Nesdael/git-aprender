@@ -1,6 +1,5 @@
-// Una fila de la tabla. El id sirve para que cada quien se reconozca.
+// Una fila de la tabla. No lleva el id, porque con él se puede cambiar el progreso de esa cuenta.
 export interface PuestoDto {
-  id: number;
   nombre: string;
   puntos: number;
   misiones: number;

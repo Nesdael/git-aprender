@@ -50,7 +50,7 @@ export function useProgreso() {
     leerProgreso(usuario.id)
       .then((traido) => setSesion((s) => (s.pendiente || s.usuario?.id !== usuario.id ? s
         : { ...s, progreso: traido ?? PROGRESO_NUEVO, cargas: s.cargas + 1 })))
-      .catch(cuentaPerdida);
+      .catch((error) => recuperarCuenta(error, usuario));
   }, []);
 
   // Envía los cambios. Si no se puede, lo vuelve a intentar.
@@ -63,16 +63,22 @@ export function useProgreso() {
         setSesion((s) => (s.progreso === progreso && s.usuario?.id === usuario.id ? { ...s, progreso: guardado, pendiente: false } : s));
         setReintentos(0);
       } catch (error) {
-        cuentaPerdida(error);
-        setReintentos((n) => n + 1);
+        if (!(await recuperarCuenta(error, usuario))) setReintentos((n) => n + 1);
       }
     }, reintentos ? ESPERA_REINTENTO : ESPERA_GUARDAR);
     return () => clearTimeout(espera);
   }, [progreso, usuario, pendiente, reintentos]);
 
-  // Si la cuenta ya no existe en el servidor, se sigue jugando sin cuenta y sin perder nada.
-  function cuentaPerdida(error: unknown) {
-    if (error instanceof ErrorServidor && error.estado === 404) setSesion((s) => ({ ...s, usuario: null, pendiente: false }));
+  // Si el servidor perdió la cuenta, la crea otra vez con el mismo nombre y le envía lo que hay en este navegador.
+  async function recuperarCuenta(error: unknown, perdida: Usuario) {
+    if (!(error instanceof ErrorServidor && error.estado === 404)) return false;
+    try {
+      const nueva = await pedirEntrada(perdida.nombre);
+      setSesion((s) => (s.usuario?.id === perdida.id ? { ...s, usuario: nueva, pendiente: true } : s));
+      return true;
+    } catch {
+      return false; // se reintenta más tarde, como cualquier envío
+    }
   }
 
   // Las formas de cambiarlo al jugar. Repetir una misión o un quiz nunca baja los puntos.

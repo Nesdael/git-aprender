@@ -39,6 +39,7 @@ test('entrar crea la cuenta, y el mismo nombre vuelve a la misma', async () => {
   assert.equal(datos.nombre, 'José Luis');
   assert.equal(await entrar('JOSÉ LUIS'), datos.id);
   assert.notEqual(await entrar('Marta'), datos.id);
+  assert.ok(datos.id > 1000 && Number.isSafeInteger(datos.id), 'el id es al azar, no 1, 2, 3');
 });
 
 test('rechaza nombres que no sirven y lo explica', async () => {
@@ -90,7 +91,7 @@ test('el ranking ordena por puntos, empata, y olvida a quien borra su progreso',
   const tabla = (await pedir('GET', 'ranking')).datos.slice(0, 3);
   assert.deepEqual(tabla.map((f: { nombre: string; puntos: number; puesto: number }) => [f.puesto, f.nombre, f.puntos]), [[1, 'Beto', 1150], [2, 'Ana', 1050], [2, 'Caro', 1050]]);
   assert.equal((await pedir('DELETE', `progreso/${beto}`)).estado, 204);
-  assert.equal((await pedir('GET', 'ranking')).datos.some((f: { id: number }) => f.id === beto), false);
+  assert.equal((await pedir('GET', 'ranking')).datos.some((f: { nombre: string }) => f.nombre === 'Beto'), false);
 });
 
 test('entrega la página sin tapar la API ni salirse de su carpeta', async () => {

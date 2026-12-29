@@ -27,7 +27,8 @@ export interface Usuario {
 }
 
 // Una fila del ranking.
-export interface Puesto extends Usuario {
+export interface Puesto {
+  nombre: string; // no se repite: sirve para reconocer la fila propia
   puesto: number;
   puntos: number;
   misiones: number;
