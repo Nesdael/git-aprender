@@ -23,6 +23,10 @@ Para apagarlo, pulsa Ctrl + C.
 
 El celular debe estar en la misma wifi. Usa esa opción solo en una red de confianza, porque cualquiera que esté en ella puede entrar.
 
+## En internet
+
+Está en https://metro-git.onrender.com, en el plan gratis de Render, que publica solo cada cambio de `main`. Si nadie lo visita se duerme, y la primera carga tarda. En cada reinicio se borra la base de datos; las cuentas vuelven a crearse con el progreso que guarda cada navegador.
+
 ## Dónde se guarda el progreso
 
 - **Sin cuenta:** en el navegador (localStorage).

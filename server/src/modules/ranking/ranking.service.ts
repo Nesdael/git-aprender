@@ -11,7 +11,7 @@ export class RankingService {
   // RANK() da el mismo puesto a quienes empatan.
   mejores(): PuestoDto[] {
     return this.bd.sql.prepare(`
-      SELECT u.id, u.nombre, p.puntos, p.misiones, RANK() OVER (ORDER BY p.puntos DESC) AS puesto
+      SELECT u.nombre, p.puntos, p.misiones, RANK() OVER (ORDER BY p.puntos DESC) AS puesto
       FROM progreso p JOIN usuarios u ON u.id = p.usuario_id
       WHERE p.puntos > 0
       ORDER BY puesto, u.clave

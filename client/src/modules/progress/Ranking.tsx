@@ -45,9 +45,9 @@ export function Ranking({ usuario, pendiente, sinConexion, alEntrar, alSalir, al
             <thead><tr><th>Puesto</th><th>Nombre</th><th>Misiones</th><th>Puntos</th></tr></thead>
             <tbody>
               {tabla.map((fila) => (
-                <tr key={fila.id} className={fila.id === usuario?.id ? 'propia' : undefined}>
+                <tr key={fila.nombre} className={fila.nombre === usuario?.nombre ? 'propia' : undefined}>
                   <td>{fila.puesto}</td>
-                  <td>{fila.nombre}{fila.id === usuario?.id && ' (tú)'}</td>
+                  <td>{fila.nombre}{fila.nombre === usuario?.nombre && ' (tú)'}</td>
                   <td>{fila.misiones}</td>
                   <td>{fila.puntos}</td>
                 </tr>
