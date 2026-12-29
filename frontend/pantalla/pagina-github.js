@@ -1,4 +1,4 @@
-// La página del GitHub simulado. Los datos y las reglas están en github.js;
+// La página del GitHub simulado. Los datos y las reglas están en motor/github.js;
 // aquí solo se dibujan y se conectan los botones.
 
 function crearVistaGithub(contenedor, { alCambiar, alClonar }) {

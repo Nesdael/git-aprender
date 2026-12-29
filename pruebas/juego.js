@@ -1,15 +1,17 @@
 // Comprueba que todas las misiones se pueden completar y que los errores
-// típicos se explican. No hace falta para jugar. Para usarlo: node pruebas.js
+// típicos se explican. No hace falta para jugar. Para usarlo: node pruebas/juego.js
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
 
-// Carga los archivos del juego igual que lo haría la página.
+// Carga el motor y el contenido en el mismo orden que la página.
+const raiz = path.join(__dirname, '..');
+const pagina = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
 const contexto = vm.createContext({});
-for (const archivo of ['git.js', 'git-deshacer.js', 'git-ramas.js', 'github.js', 'consola.js', 'misiones.js', 'misiones-equipo.js', 'extras.js']) {
-  vm.runInContext(fs.readFileSync(path.join(__dirname, 'js', archivo), 'utf8'), contexto, { filename: archivo });
+for (const [, archivo] of pagina.matchAll(/src="(frontend\/(?:motor|contenido)\/[^"]+)"/g)) {
+  vm.runInContext(fs.readFileSync(path.join(raiz, archivo), 'utf8'), contexto, { filename: archivo });
 }
 const {
   MISIONES, NIVELES, QUIZZES, CHULETA, INSIGNIAS, COMANDOS_GIT, prepararMision, revisarObjetivos, ejecutarLinea, combinarTexto,
@@ -378,6 +380,17 @@ prueba('las insignias se ganan jugando', () => {
     errores: 99,
   };
   for (const insignia of INSIGNIAS) assert(!insignia.ganada(nada) && insignia.ganada(todo), insignia.titulo);
+});
+
+prueba('el progreso de dos sitios se une sin perder puntos', () => {
+  const { combinarProgreso } = vm.runInContext('({ combinarProgreso })', contexto);
+  const nuevo = { completadas: {}, quizzes: {}, errores: 0, actual: 'primer-dia', nombre: '' };
+  const otro = { completadas: { a: 80, b: 100 }, quizzes: { q: 3 }, errores: 4, actual: 'b', nombre: 'Ana' };
+  const unido = combinarProgreso({ ...nuevo, completadas: { a: 100 } }, otro);
+  assert.equal(JSON.stringify(unido.completadas), '{"a":100,"b":100}');
+  assert.equal(unido.actual, 'primer-dia');
+  assert.equal(combinarProgreso(nuevo, otro).actual, 'b');
+  assert.equal(JSON.stringify(combinarProgreso(nuevo, {})), JSON.stringify(nuevo));
 });
 
 console.log(fallos ? `\n${fallos} prueba(s) fallaron\n` : '\nTodo bien\n');

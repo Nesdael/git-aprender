@@ -1,24 +1,13 @@
-// Dibuja el repositorio como un plano de metro (commits = estaciones,
-// ramas = letreros, HEAD = tren) y las tres zonas con sus archivos.
+// Dibuja el repositorio como un plano de metro:
+// commits = estaciones, ramas = letreros, HEAD = tren.
 
-const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
-
-// ---------- Plano del repositorio ----------
-
-const SEPARACION = 136;   // distancia entre estaciones
-const MARGEN = 84;
+const SEPARACION = 148;   // distancia entre estaciones
+const MARGEN = 92;
 const LETRERO = 28;       // alto que ocupa cada letrero de rama o etiqueta
-const BAJO = 60;          // sitio para el código y el mensaje, debajo de la estación
+const BAJO = 64;          // sitio para el código y el mensaje, debajo de la estación
 
 const COLORES = ['#1769b5', '#137a4b', '#8e3ba0', '#a65300', '#0b7480'];
 const COLOR_FIJO = { main: '#e0322b', develop: '#1769b5' };
-
-function crearSvg(tipo, atributos = {}, texto = '') {
-  const elemento = document.createElementNS('http://www.w3.org/2000/svg', tipo);
-  for (const [clave, valor] of Object.entries(atributos)) elemento.setAttribute(clave, valor);
-  elemento.textContent = texto;
-  return elemento;
-}
 
 const recortar = (texto, largo) => (texto.length > largo ? `${texto.slice(0, largo - 1)}…` : texto);
 
@@ -74,7 +63,8 @@ function trazarVia([x1, y1], [x2, y2], curvaAlFinal) {
   return `M${x1} ${y1}L${inicio} ${y1}C${inicio + 76} ${y1} ${fin - 76} ${y2} ${fin} ${y2}L${x2} ${y2}`;
 }
 
-function crearDibujo(svg, lienzo, nota) {
+function crearDibujo(svg, lienzo, nota, alElegirCommit) {
+  const capaCantos = svg.appendChild(crearSvg('g')); // el grosor de las vías, debajo de todo
   const capaVias = svg.appendChild(crearSvg('g'));
   const capaPiezas = svg.appendChild(crearSvg('g'));
   let piezas = new Map(); // clave -> elemento ya dibujado
@@ -116,7 +106,7 @@ function crearDibujo(svg, lienzo, nota) {
 
     // Cada carril necesita más o menos altura según los letreros que tenga encima.
     const alturas = [];
-    const sitioArriba = (cuantos, conTren) => Math.max(26, 18 + cuantos * LETRERO + (conTren ? 36 : 0));
+    const sitioArriba = (cuantos, conTren) => Math.max(26, 18 + cuantos * LETRERO + (conTren ? 52 : 0));
     for (const [id, { carril }] of lugares) {
       alturas[carril] = Math.max(alturas[carril] ?? 0, sitioArriba(letreros[id]?.length ?? 0, id === idActual));
     }
@@ -141,19 +131,38 @@ function crearDibujo(svg, lienzo, nota) {
         if (lugar.rama) coloresCommit.set(id, colorDeRama(lugar.rama, tiene(git.ramas, 'develop')));
         const color = coloresCommit.get(id) ?? '#6b7a89';
         commit.padres.forEach((padre, i) => {
-          const via = colocar(`via${i}-${id}`, 0, 0, () => [crearSvg('path', { class: 'via' })], capaVias);
-          const trazo = via.querySelector('path');
-          trazo.setAttribute('d', trazarVia(punto(padre), punto(id), i > 0));
-          trazo.style.stroke = lugar.fuera ? '' : i > 0 ? coloresCommit.get(padre) ?? color : color;
-          via.classList.toggle('fuera', lugar.fuera);
+          const partes = [['canto', capaCantos], ['via', capaVias], ['brillo', capaVias]];
+          for (const [clase, capa] of partes) {
+            const via = colocar(`${clase}${i}-${id}`, 0, { canto: 7, via: 0, brillo: -2 }[clase], () => [crearSvg('path', { class: `via ${clase}` })], capa);
+            const trazo = via.querySelector('path');
+            trazo.setAttribute('d', trazarVia(punto(padre), punto(id), i > 0));
+            if (clase !== 'brillo') trazo.style.stroke = lugar.fuera ? '' : i > 0 ? coloresCommit.get(padre) ?? color : color;
+            via.classList.toggle('fuera', lugar.fuera);
+          }
         });
         const estacion = colocar(id, ...punto(id), () => [
           crearSvg('title', {}, `${id.slice(0, 7)}: ${commit.mensaje}`),
-          crearSvg('circle', { r: 14, class: 'estacion' }),
-          crearSvg('text', { y: 33, class: 'estacion-id' }, id.slice(0, 7)),
-          crearSvg('text', { y: 50, class: 'estacion-mensaje' }, recortar(commit.mensaje.split('\n')[0], 19)),
+          crearSvg('rect', { x: -50, y: -14, width: 100, height: 72, fill: 'transparent' }), // zona para tocar
+          crearSvg('ellipse', { cy: 13, rx: 27, ry: 15, class: 'sombra' }),
+          crearSvg('path', { d: 'M-23 0v9a23 14 0 0 0 46 0v-9z', class: 'estacion-canto', fill: luz('#d5dde3', 'lado') }),
+          crearSvg('ellipse', { rx: 23, ry: 14, class: 'estacion' }),
+          crearSvg('ellipse', { rx: 13, ry: 8, class: 'estacion-centro' }),
+          crearSvg('ellipse', { cx: -3, cy: -2.5, rx: 5, ry: 2.2, class: 'estacion-brillo' }),
+          crearSvg('text', { y: 41, class: 'estacion-id' }, id.slice(0, 7)),
+          crearSvg('text', { y: 57, class: 'estacion-mensaje' }, recortar(commit.mensaje.split('\n')[0], 19)),
         ]);
         estacion.classList.toggle('fuera', lugar.fuera);
+        estacion.classList.add('tocable');
+        estacion.style.setProperty('--color', lugar.fuera ? '#6b7a89' : color);
+        estacion.setAttribute('role', 'button');
+        estacion.setAttribute('tabindex', 0);
+        estacion.setAttribute('aria-label', `Ver el commit ${id.slice(0, 7)}: ${commit.mensaje.split('\n')[0]}`);
+        estacion.onclick = () => alElegirCommit(id);
+        estacion.onkeydown = (evento) => {
+          if (evento.key !== 'Enter' && evento.key !== ' ') return;
+          evento.preventDefault();
+          alElegirCommit(id);
+        };
       }
 
       // Rama recién creada, sin commits: el letrero espera sobre una estación vacía.
@@ -161,7 +170,7 @@ function crearDibujo(svg, lienzo, nota) {
         letreros.pendiente = [{ nombre: git.HEAD.rama }];
         if (!lugares.size) {
           colocar('pendiente', xActual, yActual, () => [
-            crearSvg('circle', { r: 14, class: 'estacion-pendiente' }),
+            crearSvg('ellipse', { rx: 21, ry: 13, class: 'estacion-pendiente' }),
             crearSvg('text', { y: 36, class: 'estacion-mensaje' }, 'aquí irá tu'),
             crearSvg('text', { y: 52, class: 'estacion-mensaje' }, 'primer commit'),
           ]);
@@ -175,15 +184,16 @@ function crearDibujo(svg, lienzo, nota) {
           const color = tipo === 'rama' ? `fill: ${colorDeRama(nombre, tiene(git.ramas, 'develop'))}` : '';
           colocar(`${tipo}-${nombre}`, x, y - 32 - i * LETRERO, () => [
             crearSvg('path', { d: 'M0 0V17', class: 'poste' }),
-            crearSvg('rect', { x: -ancho / 2, y: -12, width: ancho, height: 24, rx: tipo === 'etiqueta' ? 12 : 4, style: color, class: tipo }),
+            crearSvg('rect', { x: -ancho / 2, y: -9, width: ancho, height: 24, rx: tipo === 'etiqueta' ? 12 : 7, class: 'letrero-canto' }),
+            crearSvg('rect', { x: -ancho / 2, y: -12, width: ancho, height: 24, rx: tipo === 'etiqueta' ? 12 : 7, style: color, class: tipo }),
             crearSvg('text', { y: 5, class: `${tipo}-texto` }, texto),
           ]);
         });
       }
       const cuantos = letreros[idActual ?? 'pendiente']?.length ?? 0;
       colocar('HEAD', xActual, yActual - 34 - cuantos * LETRERO, () => [
-        crearSvg('use', { href: '#tren', x: -30, y: -16, width: 60, height: 32 }),
-        crearSvg('text', { x: 38, y: 5, class: 'head-texto' }, 'HEAD'),
+        crearSvg('use', { href: '#tren', x: -46, y: -31, width: 96, height: 50 }),
+        crearSvg('text', { x: 54, y: 3, class: 'head-texto' }, 'HEAD'),
       ]);
     }
 
@@ -191,18 +201,31 @@ function crearDibujo(svg, lienzo, nota) {
     piezas = usadas;
 
     const todos = [...lugares.values()];
-    svg.setAttribute('width', Math.max(320, MARGEN * 2 + Math.max(0, ...todos.map((l) => l.x)) * SEPARACION));
-    svg.setAttribute('height', git.iniciado ? filas[filas.length - 1] + BAJO : 160);
+    const ancho = Math.max(320, MARGEN * 2 + Math.max(0, ...todos.map((l) => l.x)) * SEPARACION);
+    const alto = git.iniciado ? filas[filas.length - 1] + BAJO : 160;
+    const escala = escalaParaCaber(lienzo, alto);
+    svg.setAttribute('viewBox', `0 0 ${ancho} ${alto}`);
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    svg.setAttribute('width', ancho * escala);
+    svg.setAttribute('height', alto * escala);
     svg.setAttribute('aria-label', describir(git));
     nota.hidden = !todos.some((l) => l.fuera);
 
     // Deja a la vista el commit actual.
     lienzo.scrollTo({
-      left: xActual + MARGEN * 2 - lienzo.clientWidth,
-      top: yActual + BAJO - lienzo.clientHeight,
+      left: (xActual + MARGEN * 2) * escala - lienzo.clientWidth,
+      top: (yActual + BAJO) * escala - lienzo.clientHeight,
       behavior: sinMovimiento.matches ? 'auto' : 'smooth',
     });
   };
+}
+
+// En computador, el plano crece o se encoge un poco para aprovechar el alto libre.
+function escalaParaCaber(lienzo, alto) {
+  const escenario = lienzo.closest('.escenario');
+  if (!lienzo.clientWidth || !matchMedia('(min-width: 900px)').matches) return 1;
+  const libre = escenario.clientHeight - escenario.querySelector('.panel-zonas').offsetHeight - 6;
+  return Math.min(1.3, Math.max(0.76, libre / alto));
 }
 
 function describir(git) {
@@ -211,117 +234,4 @@ function describir(git) {
   const ramas = Object.entries(git.ramas)
     .map(([nombre, id]) => `${nombre} en «${git.commits[id].mensaje.split('\n')[0]}»`);
   return `HEAD está en ${git.HEAD.rama ? `la rama ${git.HEAD.rama}` : 'un commit suelto'}. Ramas: ${ramas.join('; ')}.`;
-}
-
-// ---------- Las tres zonas ----------
-
-const ZONAS = [
-  { id: 'trabajo', titulo: 'Directorio de trabajo', ayuda: 'Donde editas. Toca un archivo para abrirlo.', vacio: 'Sin archivos' },
-  { id: 'staging', titulo: 'Staging', ayuda: 'El andén: lo que irá en el próximo commit.', vacio: 'Andén vacío' },
-  { id: 'repositorio', titulo: 'Repositorio', ayuda: 'Lo guardado en el último commit.', vacio: 'Nada guardado' },
-];
-
-// Decide qué archivos van en cada zona y con qué etiqueta.
-function repartirArchivos(git) {
-  const { preparados, sinPreparar, sinSeguimiento, ignorados, conflictos } = estadoArchivos(git);
-  const guardados = commitActual(git)?.archivos ?? {};
-
-  const trabajo = Object.keys(git.archivos).sort().map((nombre) => {
-    let estado = 'al día';
-    if (!git.iniciado) estado = 'sin Git';
-    else if (conflictos.includes(nombre)) estado = 'conflicto';
-    else if (sinSeguimiento.includes(nombre)) estado = 'sin seguimiento';
-    else if (ignorados.includes(nombre)) estado = 'ignorado';
-    else if (sinPreparar.some((a) => a.nombre === nombre)) estado = 'modificado';
-    else if (preparados.some((a) => a.nombre === nombre)) estado = 'preparado';
-    return { nombre, estado, contenido: git.archivos[nombre] };
-  });
-  for (const { nombre, tipo } of sinPreparar) {
-    if (tipo === 'borrado') trabajo.push({ nombre, estado: 'borrado', contenido: null });
-  }
-  return {
-    trabajo,
-    staging: preparados.map(({ nombre, tipo }) => ({ nombre, estado: tipo, contenido: git.staging[nombre] ?? null })),
-    repositorio: Object.keys(guardados).sort().map((nombre) => ({ nombre, estado: 'guardado', contenido: guardados[nombre] })),
-  };
-}
-
-function crearZonas(contenedor, cajon, alAbrirArchivo) {
-  let anteriores = new Map(); // "zona|archivo" -> { posicion, contenido }
-  const listas = {};
-
-  for (const zona of ZONAS) {
-    const caja = document.createElement('div');
-    caja.className = `zona zona-${zona.id}`;
-    const titulo = document.createElement('h3');
-    titulo.textContent = zona.titulo;
-    const ayuda = document.createElement('p');
-    ayuda.textContent = zona.ayuda;
-    listas[zona.id] = document.createElement('ul');
-    caja.append(titulo, ayuda, listas[zona.id]);
-    contenedor.append(caja);
-  }
-
-  return function dibujar(git, animar) {
-    // Antes de cambiar nada, recuerda dónde estaba cada ficha.
-    for (const [clave, dato] of anteriores) dato.posicion = dato.ficha.getBoundingClientRect();
-    const reparto = repartirArchivos(git);
-    cajon.hidden = !git.stash.length;
-    cajon.textContent = `Cajón del stash: ${git.stash.map((s) => s.mensaje).join(' | ')}`;
-    const nuevas = new Map();
-
-    for (const zona of ZONAS) {
-      const lista = listas[zona.id];
-      lista.replaceChildren();
-      for (const archivo of reparto[zona.id]) {
-        const editable = zona.id === 'trabajo' && archivo.contenido !== null;
-        const ficha = document.createElement(editable ? 'button' : 'div');
-        ficha.className = 'ficha';
-        ficha.dataset.estado = archivo.estado;
-        if (editable) {
-          ficha.type = 'button';
-          ficha.addEventListener('click', () => alAbrirArchivo(archivo.nombre));
-        }
-        const nombre = document.createElement('span');
-        nombre.className = 'ficha-nombre';
-        nombre.textContent = archivo.nombre;
-        const estado = document.createElement('span');
-        estado.className = 'ficha-estado';
-        estado.textContent = archivo.estado;
-        ficha.append(nombre, estado);
-        const elemento = document.createElement('li');
-        elemento.append(ficha);
-        lista.append(elemento);
-        nuevas.set(`${zona.id}|${archivo.nombre}`, { ficha, contenido: archivo.contenido });
-      }
-      if (!reparto[zona.id].length) {
-        const vacio = document.createElement('li');
-        vacio.className = 'zona-vacia';
-        vacio.textContent = zona.vacio;
-        lista.append(vacio);
-      }
-    }
-
-    if (animar && !sinMovimiento.matches) {
-      for (const [clave, { ficha, contenido }] of nuevas) {
-        if (anteriores.has(clave) && anteriores.get(clave).contenido === contenido) continue;
-        const [zona, nombre] = [clave.slice(0, clave.indexOf('|')), clave.slice(clave.indexOf('|') + 1)];
-        const origen = zona === 'repositorio'
-          ? anteriores.get(`staging|${nombre}`) ?? anteriores.get(`trabajo|${nombre}`)
-          : zona === 'staging' ? anteriores.get(`trabajo|${nombre}`) : null;
-        viajar(ficha, origen?.posicion);
-      }
-    }
-    anteriores = nuevas;
-  };
-}
-
-// Mueve una ficha desde donde estaba el archivo hasta su nuevo lugar.
-function viajar(ficha, desde) {
-  const hasta = ficha.getBoundingClientRect();
-  if (!hasta.width) return; // el panel está oculto
-  const inicio = desde?.width
-    ? { transform: `translate(${desde.left - hasta.left}px, ${desde.top - hasta.top}px)` }
-    : { transform: 'scale(.85)', opacity: 0 };
-  ficha.animate([inicio, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }

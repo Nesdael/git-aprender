@@ -1,0 +1,63 @@
+/* Inspirado en la señalización de un metro: letreros oscuros, una línea roja
+   y mucho blanco. Los colores se cambian aquí. */
+:root {
+  --tinta: #24303c;
+  --tinta-suave: #5b6470;
+  --fondo: #f0ece2;
+  --suelo: #fbf9f4;        /* piso de la escena */
+  --rejilla: #f0ebdf;
+  --papel: #fffefb;
+  --borde: #d8d1c1;
+  --linea: #e0322b;        /* línea main */
+  --amarillo: #ffd23f;
+  --verde: #137a4b;
+  --verde-claro: #ddf3e6;
+  --rojo: #b3231d;
+  --letra: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --codigo: "Cascadia Mono", Consolas, Menlo, "DejaVu Sans Mono", monospace;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font: 16px/1.5 var(--letra);
+}
+
+code {
+  font-family: var(--codigo);
+  font-size: .92em;
+  background: #edf1f4;
+  border-radius: 3px;
+  padding: .08em .32em;
+  overflow-wrap: anywhere;
+}
+
+button {
+  font: 700 15px/1.2 var(--letra);
+  color: var(--tinta);
+  background: var(--papel);
+  border: 2px solid var(--tinta);
+  border-radius: 8px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+/* Los botones de acción tienen grosor y se hunden al pulsarlos */
+.botones button, .poner, .panel-github .principal { box-shadow: 0 3px 0 var(--tinta); }
+.botones button:active:not(:disabled), .poner:active { transform: translateY(3px); box-shadow: none; }
+button:hover:not(:disabled) { background: #edf1f4; }
+button:disabled { opacity: .5; cursor: default; }
+button.principal { background: var(--amarillo); }
+button.principal:hover:not(:disabled) { background: #ffdf70; }
+:focus-visible { outline: 3px solid #1a73c9; outline-offset: 2px; }
+#mision-titulo:focus { outline: none; }
+
+.botones { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 3px; }
+.oculto-svg { position: absolute; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

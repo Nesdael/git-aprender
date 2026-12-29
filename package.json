@@ -1,0 +1,9 @@
+{
+  "name": "git-aprender",
+  "private": true,
+  "description": "Un juego para aprender Git, GitHub y Gitflow",
+  "scripts": {
+    "start": "node backend/servidor.js",
+    "test": "node pruebas/juego.js && node --test pruebas/servidor.js"
+  }
+}

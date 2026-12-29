@@ -6,84 +6,84 @@
   <title>Metro Git: aprende Git jugando</title>
   <meta name="description" content="Un juego para aprender Git, GitHub y Gitflow desde cero.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316202c'/%3E%3Cpath d='M0 16h32' stroke='%23e0322b' stroke-width='6'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fff'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="frontend/estilos/base.css">
+  <link rel="stylesheet" href="frontend/estilos/estructura.css">
+  <link rel="stylesheet" href="frontend/estilos/escena.css">
+  <link rel="stylesheet" href="frontend/estilos/github.css">
+  <link rel="stylesheet" href="frontend/estilos/ventanas.css">
+  <link rel="stylesheet" href="frontend/estilos/adaptable.css">
 </head>
 <body>
   <!-- El tren se dibuja una vez aquí y se reutiliza con <use> -->
   <svg width="0" height="0" class="oculto-svg" aria-hidden="true">
-    <symbol id="tren" viewBox="0 0 64 34">
-      <rect x="1" y="1" width="62" height="26" rx="8" fill="#16202c"/>
-      <rect x="7" y="7" width="13" height="10" rx="2" fill="#ffd23f"/>
-      <rect x="24" y="7" width="13" height="10" rx="2" fill="#ffd23f"/>
-      <path d="M41 7h9a7 7 0 0 1 7 7v3H41z" fill="#cfe6f7"/>
-      <circle cx="16" cy="29" r="4" fill="#16202c"/>
-      <circle cx="48" cy="29" r="4" fill="#16202c"/>
+    <linearGradient id="chapa" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d7dee4"/></linearGradient>
+    <linearGradient id="vidrio" x2=".4" y2="1"><stop stop-color="#fff3bf"/><stop offset="1" stop-color="#ffc933"/></linearGradient>
+    <symbol id="tren" viewBox="0 0 125 65">
+      <ellipse cx="60" cy="58" rx="54" ry="5" fill="#24303c" opacity=".16"/>
+      <g stroke="#24303c" stroke-width="2.4" stroke-linejoin="round">
+        <circle cx="28" cy="53" r="6" fill="#46525f"/><circle cx="82" cy="53" r="6" fill="#46525f"/>
+        <path d="M10 16 20 6q2-2 5-2h62q8 0 13 5l8 9z" fill="#f7f9fa"/>
+        <path d="M14 14h74q12 0 19 13l7 14q4 11-7 11H14q-8 0-8-8V22q0-8 8-8z" fill="url(#chapa)"/>
+        <path d="M6 38h107q4 6 2 8H6z" fill="#e0322b" stroke-width="1.6"/>
+        <path d="M14 20h17v13H14zM36 20h17v13H36zM58 20h17v13H58z" fill="url(#vidrio)" stroke-width="2"/>
+        <path d="M81 20h8q7 0 12 9l2 4H81z" fill="#bfe0f5" stroke-width="2"/>
+      </g>
+      <circle cx="108" cy="42" r="3" fill="#ffd23f"/>
+      <path d="M17 23l5-1-6 9zM39 23l5-1-6 9zM61 23l5-1-6 9z" fill="#fff" opacity=".8"/>
     </symbol>
+    <!-- Iconos del menú -->
+    <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M5 5v14M5 8h6a4 4 0 0 1 4 4v2a4 4 0 0 0 4 4"/><circle cx="5" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="18" r="2"/></symbol>
+    <symbol id="i-libre" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.400a1.5 1.5 0 0 0 1.3-2L14 9V3M7.5 15h9"/></symbol>
+    <symbol id="i-chuleta" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/></symbol>
+    <symbol id="i-insignia" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 21l5-2.500L17 21l-1.5-7"/></symbol>
   </svg>
 
   <header class="cabecera">
-    <h1>Metro Git</h1>
+    <h1><svg class="logo" aria-hidden="true"><use href="#tren"/></svg>Metro Git</h1>
     <div class="avance">
       <span id="avance-texto"></span>
       <div class="barra" aria-hidden="true"><div id="barra-relleno"></div></div>
     </div>
     <p class="puntos"><strong id="puntos">0</strong> puntos</p>
     <nav class="menu" aria-label="Menú">
-      <button type="button" id="abrir-mapa">Misiones</button>
-      <button type="button" id="abrir-libre">Modo libre</button>
-      <button type="button" id="abrir-chuleta">Chuleta</button>
-      <button type="button" id="abrir-insignias">Insignias</button>
+      <button type="button" id="abrir-mapa"><svg class="icono" aria-hidden="true"><use href="#i-mapa"/></svg>Misiones</button>
+      <button type="button" id="abrir-libre"><svg class="icono" aria-hidden="true"><use href="#i-libre"/></svg>Modo libre</button>
+      <button type="button" id="abrir-chuleta"><svg class="icono" aria-hidden="true"><use href="#i-chuleta"/></svg>Chuleta</button>
+      <button type="button" id="abrir-insignias"><svg class="icono" aria-hidden="true"><use href="#i-insignia"/></svg>Insignias</button>
     </nav>
   </header>
 
   <main>
-    <section class="mision" id="mision" aria-label="Misión">
-      <div class="mision-historia">
-        <p class="mision-nivel" id="mision-nivel"></p>
-        <h2 id="mision-titulo" tabindex="-1"></h2>
-        <p id="mision-historia"></p>
-      </div>
-      <div class="mision-tareas">
-        <ol id="objetivos"></ol>
-        <ul id="ideas" hidden></ul>
-        <div class="botones">
-          <button type="button" id="siguiente" class="principal" hidden>Siguiente misión</button>
-          <button type="button" id="pista">Pedir pista</button>
-          <button type="button" id="abrir-flujos" hidden>Comparar flujos</button>
-          <button type="button" id="ejemplo" hidden>Cargar un ejemplo con ramas</button>
-          <button type="button" id="reiniciar">Reiniciar misión</button>
-        </div>
-      </div>
-      <div class="mision-ayuda" aria-live="polite">
-        <div id="pistas"></div>
-        <p class="aviso" id="aviso" hidden></p>
-        <div class="final" id="final" hidden></div>
-      </div>
-    </section>
+    <aside class="curso" id="curso" aria-label="Todas las misiones"></aside>
 
-    <!-- data-vista dice qué panel se ve: dibujo, zonas o github -->
+    <!-- data-vista dice qué panel se ve: dibujo, zonas (solo en celular) o github -->
     <div class="taller" id="taller" data-vista="dibujo">
-      <div class="lateral">
+      <div class="titular">
+        <p id="mision-nivel"></p>
+        <h2 id="mision-titulo" tabindex="-1"></h2>
+      </div>
+
       <div class="pestanas" id="pestanas">
-        <button type="button" data-ver="dibujo" aria-pressed="true"><span class="en-celular">Dibujo</span><span class="en-computador">Tu computador</span></button>
-        <button type="button" data-ver="zonas" class="en-celular" aria-pressed="false">Zonas y archivos</button>
+        <button type="button" data-ver="dibujo" aria-pressed="true">Mapa</button>
+        <button type="button" data-ver="zonas" class="en-celular" aria-pressed="false">Archivos</button>
         <button type="button" data-ver="github" id="ver-github" aria-pressed="false" hidden>GitHub</button>
       </div>
 
-      <section class="panel panel-dibujo" aria-label="Dibujo del repositorio">
-        <h3>Tu repositorio</h3>
-        <p class="nota-dibujo" id="nota-dibujo" hidden>Apagados: commits fuera de la línea. <code>git reflog</code> los recuerda.</p>
-        <div class="lienzo" id="lienzo" tabindex="0" role="group" aria-label="Plano del repositorio, se puede desplazar">
-          <svg id="dibujo" role="img"></svg>
-        </div>
-      </section>
+      <div class="escenario">
+        <section class="panel panel-zonas" aria-label="Dónde están tus archivos">
+          <div class="zonas" id="zonas"></div>
+          <p class="cajon" id="cajon" hidden></p>
+        </section>
 
-      <section class="panel panel-zonas" aria-label="Las tres zonas">
-        <div class="zonas" id="zonas"></div>
-        <p class="cajon" id="cajon" hidden></p>
-      </section>
+        <section class="panel panel-dibujo" aria-label="Historial del repositorio">
+          <h3 class="rotulo">Historial <span>Toca una estación para ver ese commit</span></h3>
+          <p class="nota-dibujo" id="nota-dibujo" hidden>Apagados: commits fuera de la línea. <code>git reflog</code> los recuerda.</p>
+          <div class="lienzo" id="lienzo" tabindex="0" role="group" aria-label="Plano del repositorio, se puede desplazar">
+            <svg id="dibujo" role="group"></svg>
+          </div>
+        </section>
 
-      <section class="panel panel-github" id="github" aria-label="GitHub simulado"></section>
+        <section class="panel panel-github" id="github" aria-label="GitHub simulado"></section>
       </div>
 
       <section class="terminal" id="terminal" aria-label="Terminal">
@@ -91,12 +91,40 @@
         <form id="formulario" autocomplete="off">
           <label for="entrada" id="indicador"></label>
           <input id="entrada" type="text" autocapitalize="none" autocorrect="off" spellcheck="false"
-                 enterkeyhint="go" aria-label="Escribe un comando">
+                 enterkeyhint="go" placeholder="Escribe tu comando" aria-label="Escribe un comando">
         </form>
         <div class="atajos" id="atajos" aria-label="Atajos para escribir"></div>
       </section>
     </div>
+
+    <section class="guia" id="mision" aria-label="Guía de la misión">
+      <div class="guia-texto">
+        <p id="mision-historia"></p>
+        <p class="paso" id="paso"></p>
+        <ol id="objetivos"></ol>
+        <ul id="ideas" hidden></ul>
+        <div aria-live="polite">
+          <div id="pistas"></div>
+          <p class="aviso" id="aviso" hidden></p>
+          <div class="final" id="final" hidden></div>
+        </div>
+      </div>
+      <div class="botones">
+        <button type="button" id="siguiente" class="principal" hidden>Siguiente misión</button>
+        <button type="button" id="abrir-flujos" hidden>Comparar flujos</button>
+        <button type="button" id="pista">Pedir pista</button>
+        <button type="button" id="ejemplo" hidden>Cargar un ejemplo con ramas</button>
+        <button type="button" id="reiniciar">Reiniciar misión</button>
+      </div>
+    </section>
   </main>
+
+  <dialog id="commit" aria-labelledby="commit-titulo">
+    <h2 id="commit-titulo"></h2>
+    <p id="commit-datos"></p>
+    <pre class="gh-texto gh-diff" id="commit-cambios"></pre>
+    <div class="botones"><button type="button" class="principal" data-cerrar>Cerrar</button></div>
+  </dialog>
 
   <dialog id="editor" aria-labelledby="editor-titulo">
     <form method="dialog">
@@ -161,16 +189,40 @@
 
   <div class="anuncio" id="anuncio" role="status"></div>
 
-  <script src="js/git.js"></script>
-  <script src="js/git-deshacer.js"></script>
-  <script src="js/git-ramas.js"></script>
-  <script src="js/github.js"></script>
-  <script src="js/consola.js"></script>
-  <script src="js/misiones.js"></script>
-  <script src="js/misiones-equipo.js"></script>
-  <script src="js/extras.js"></script>
-  <script src="js/dibujo.js"></script>
-  <script src="js/github-vista.js"></script>
-  <script src="js/app.js"></script>
+  <!-- El motor: Git y GitHub simulados. No toca la pantalla -->
+  <script src="frontend/motor/git.js"></script>
+  <script src="frontend/motor/git-deshacer.js"></script>
+  <script src="frontend/motor/git-ramas.js"></script>
+  <script src="frontend/motor/github.js"></script>
+  <script src="frontend/motor/consola.js"></script>
+  <script src="frontend/motor/reglas.js"></script>
+
+  <!-- El contenido: misiones, quizzes y chuleta -->
+  <script src="frontend/contenido/niveles.js"></script>
+  <script src="frontend/contenido/nivel-1-basico.js"></script>
+  <script src="frontend/contenido/nivel-2-deshacer.js"></script>
+  <script src="frontend/contenido/nivel-3-ramas.js"></script>
+  <script src="frontend/contenido/nivel-4-github.js"></script>
+  <script src="frontend/contenido/nivel-5-gitflow.js"></script>
+  <script src="frontend/contenido/nivel-6-practicas.js"></script>
+  <script src="frontend/contenido/modo-libre.js"></script>
+  <script src="frontend/contenido/quizzes.js"></script>
+  <script src="frontend/contenido/insignias.js"></script>
+  <script src="frontend/contenido/chuleta.js"></script>
+
+  <!-- La pantalla -->
+  <script src="frontend/pantalla/elementos.js"></script>
+  <script src="frontend/pantalla/progreso.js"></script>
+  <script src="frontend/pantalla/figuras.js"></script>
+  <script src="frontend/pantalla/mapa.js"></script>
+  <script src="frontend/pantalla/zonas.js"></script>
+  <script src="frontend/pantalla/pagina-github.js"></script>
+  <script src="frontend/pantalla/mision.js"></script>
+  <script src="frontend/pantalla/terminal.js"></script>
+  <script src="frontend/pantalla/editor.js"></script>
+  <script src="frontend/pantalla/temario.js"></script>
+  <script src="frontend/pantalla/quiz.js"></script>
+  <script src="frontend/pantalla/ventanas.js"></script>
+  <script src="frontend/pantalla/app.js"></script>
 </body>
 </html>
