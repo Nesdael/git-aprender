@@ -10,8 +10,7 @@
     "dev": "concurrently -k -n pagina,servidor \"npm run dev -w client\" \"npm run dev -w server\"",
     "build": "npm run build --workspaces",
     "test": "npm test --workspaces",
-    "start": "node backend/servidor.js",
-    "test:anterior": "node pruebas/juego.js && node --test pruebas/servidor.js"
+    "start": "npm run build && node server/dist/main.js"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

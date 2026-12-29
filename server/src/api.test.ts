@@ -1,18 +1,29 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { crearApp } from './crear-app.js';
+import { servirPagina } from './pagina.js';
 
 process.env.METRO_BD = ':memory:'; // una base vacía que desaparece al terminar
 
 let app: Awaited<ReturnType<typeof crearApp>>;
 let base = '';
+const carpeta = mkdtempSync(join(tmpdir(), 'metro-git-')); // hace de client/dist
 
 before(async () => {
   app = await crearApp(['error']);
+  writeFileSync(join(carpeta, 'index.html'), 'la página');
+  writeFileSync(join(carpeta, 'app.js'), 'el código');
+  servirPagina(app, carpeta);
   await app.listen(0, '127.0.0.1');
   base = await app.getUrl();
 });
-after(() => app.close());
+after(async () => {
+  await app.close();
+  rmSync(carpeta, { recursive: true });
+});
 
 async function pedir(metodo: string, ruta: string, cuerpo?: unknown) {
   const r = await fetch(`${base}/api/${ruta}`, { method: metodo, headers: { 'Content-Type': 'application/json' }, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
@@ -80,4 +91,12 @@ test('el ranking ordena por puntos, empata, y olvida a quien borra su progreso',
   assert.deepEqual(tabla.map((f: { nombre: string; puntos: number; puesto: number }) => [f.puesto, f.nombre, f.puntos]), [[1, 'Beto', 1150], [2, 'Ana', 1050], [2, 'Caro', 1050]]);
   assert.equal((await pedir('DELETE', `progreso/${beto}`)).estado, 204);
   assert.equal((await pedir('GET', 'ranking')).datos.some((f: { id: number }) => f.id === beto), false);
+});
+
+test('entrega la página sin tapar la API ni salirse de su carpeta', async () => {
+  const ver = async (ruta: string) => { const r = await fetch(base + ruta); return [r.status, await r.text()]; };
+  assert.deepEqual(await ver('/'), [200, 'la página']);
+  assert.deepEqual(await ver('/mision/commit'), [200, 'la página']);
+  assert.deepEqual(await ver('/app.js'), [200, 'el código']);
+  for (const ruta of ['/no-existe.js', '/api/no-existe', '/..%2f..%2fpackage.json']) assert.equal((await ver(ruta))[0] === 200, false, ruta);
 });
