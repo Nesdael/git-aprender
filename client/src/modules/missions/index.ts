@@ -1,0 +1,10 @@
+export { CURSO, MISIONES, pasoSiguiente } from './datos';
+export { MODO_LIBRE } from './datos/modo-libre';
+export { Confeti } from './Confeti';
+export { Guia } from './Guia';
+export { VentanaQuiz } from './VentanaQuiz';
+export { Temario } from './Temario';
+export { usePartida } from './usePartida';
+export { objetivoActual, textoIndicador } from './partida';
+export type { Paso } from './datos';
+export type { Mision, Quiz } from './tipos';

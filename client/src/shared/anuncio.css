@@ -1,0 +1,7 @@
+.anuncio {
+  position: fixed; left: 50%; top: 8px; z-index: 5; width: max-content; max-width: calc(100vw - 32px); transform: translateX(-50%);
+  background: var(--panel-alto); border: 1px solid var(--verde); border-radius: 9px; padding: 12px 20px; font-weight: 600;
+  box-shadow: var(--sombra-alta); animation: bajar .4s ease-out;
+}
+@keyframes bajar { from { transform: translate(-50%, -140px); } }
+@media (min-width: 900px) { .anuncio.solo-celular { display: none; } }

@@ -1,0 +1,11 @@
+.quiz-numero { font: 13.5px var(--codigo); color: var(--texto-suave); }
+.quiz-pregunta { font-size: 18px; font-weight: 600; margin: 4px 0 12px; }
+.quiz-opciones { display: grid; gap: 8px; }
+.quiz-opciones button { text-align: left; font-weight: 400; font-size: 16px; padding: 11px 14px; border-color: var(--borde); }
+.quiz-opciones button:hover:not(:disabled) { border-color: var(--azul); }
+.quiz-opciones .correcta { background: var(--fondo-verde); border-color: var(--verde); opacity: 1; }
+.quiz-opciones .incorrecta { background: var(--fondo-rojo); border-color: var(--rojo); opacity: 1; animation: sacudir .4s; }
+.quiz-opciones .correcta::before { content: "✓ "; color: var(--verde); font-weight: 700; }
+.quiz-opciones .incorrecta::before { content: "✗ "; color: var(--rojo); font-weight: 700; }
+.quiz-respuesta { margin-top: 12px; min-height: 48px; margin-bottom: 14px; }
+.quiz-pregunta + p { margin-bottom: 14px; }

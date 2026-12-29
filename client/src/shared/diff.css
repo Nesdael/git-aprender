@@ -1,0 +1,5 @@
+.diff { overflow-y: auto; margin: 0; padding: 8px 12px; background: var(--terminal); border: 1px solid var(--borde); border-radius: 7px; font: 14px/1.5 var(--codigo); white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff .verde { background: var(--fondo-verde); color: #7ee295; }
+.diff .rojo { background: var(--fondo-rojo); color: #ff9c96; }
+.diff .azul { color: var(--azul); }
+.diff .fuerte { font-weight: 700; }

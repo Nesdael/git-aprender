@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# La base de datos con el progreso de quienes juegan no se sube
+server/datos/

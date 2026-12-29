@@ -1,0 +1,6 @@
+.avance { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--texto-suave); }
+.avance span { white-space: nowrap; }
+.barra { flex: 1; max-width: 300px; height: 8px; border-radius: 4px; background: var(--fondo); box-shadow: inset 0 1px 3px rgb(0 0 0 / .8); overflow: hidden; }
+.barra div { height: 100%; border-radius: 4px; background: var(--verde); transition: width .8s ease; }
+.puntos { font-size: 14px; white-space: nowrap; color: var(--texto-suave); }
+.puntos strong { font: 700 18px var(--codigo); color: var(--texto); }

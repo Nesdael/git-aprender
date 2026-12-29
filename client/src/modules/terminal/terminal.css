@@ -1,0 +1,59 @@
+.terminal {
+  display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden;
+  background: var(--terminal); border: 1px solid var(--borde); border-radius: 10px;
+  box-shadow: var(--sombra), var(--filo); font: 14.5px/1.5 var(--codigo);
+}
+.terminal-barra {
+  display: flex; justify-content: space-between; gap: 12px; padding: 4px 14px;
+  background: var(--panel-alto); border-bottom: 1px solid var(--borde); font-size: 12.5px; color: var(--texto-suave);
+}
+.terminal-estado { white-space: nowrap; }
+.terminal[data-estado="bien"] .terminal-estado { color: var(--verde); }
+.terminal[data-estado="error"] .terminal-estado { color: var(--rojo); font-weight: 700; }
+.terminal[data-estado="atencion"] .terminal-estado { color: var(--ambar); font-weight: 700; }
+.terminal[data-estado="error"] { border-color: var(--rojo); }
+.terminal[data-estado="atencion"] { border-color: var(--ambar); }
+
+.salida { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 14px 6px; }
+.salida div { white-space: pre-wrap; overflow-wrap: anywhere; }
+.salida .orden { color: #fff; font-weight: 700; margin-top: 8px; }
+.salida .error, .salida .rojo { color: var(--rojo); }
+.salida .verde { color: var(--verde); }
+.salida .amarillo { color: var(--ambar); }
+.salida .azul { color: var(--azul); }
+.salida .fuerte { color: #fff; font-weight: 700; }
+
+.salida .nota { font-family: var(--letra); font-size: 15px; margin: 6px 0; padding: 7px 12px; border-radius: 7px; background: var(--panel-alto); }
+.salida .ayuda { background: none; padding: 0; color: var(--texto-suave); }
+.salida .explicacion, .salida .pendiente { background: var(--fondo-ambar); color: #f4dfa6; }
+.salida .logro { background: var(--fondo-verde); color: #a6ecb5; }
+.salida .vera { background: var(--fondo-azul); color: #cfe3ff; }
+
+/* El error completo va en un solo bloque: qué dijo Git y qué significa */
+.salida .fallo { margin: 6px 0; padding: 8px 12px; background: var(--fondo-rojo); border: 1px solid #a4373a; border-radius: 7px; white-space: normal; }
+.salida .fallo.atencion { background: var(--fondo-ambar); border-color: #7d6020; }
+.salida .fallo-titulo { font: 700 15px/1.5 var(--letra); color: var(--rojo); }
+.salida .atencion .fallo-titulo, .salida .atencion .error { color: var(--ambar); }
+.salida .fallo p { font: 15px/1.5 var(--letra); margin-top: 4px; color: var(--texto); }
+
+.linea { display: flex; align-items: center; gap: 9px; padding: 8px 14px; border-top: 1px solid var(--borde); }
+.linea:focus-within { border-top-color: var(--verde); }
+.linea label { color: var(--verde); font-weight: 700; white-space: nowrap; }
+.terminal[data-estado="error"] .linea { border-top-color: var(--rojo); }
+.terminal[data-estado="error"] .linea label { color: var(--rojo); }
+.linea input {
+  flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: #fff; caret-color: var(--verde);
+  font: 16px/1.6 var(--codigo); /* 16px evita el zoom automático en iPhone */
+}
+.linea input::placeholder { color: #7f8b98; }
+.atajos { display: none; }
+
+/* ---------- Editor ---------- */
+
+.editor-texto { width: 100%; height: 240px; font: 16px/1.5 var(--codigo); color: var(--texto); background: var(--terminal); padding: 10px; border: 1px solid var(--borde-fuerte); border-radius: 7px; margin-bottom: 12px; resize: vertical; }
+.conflicto { margin-bottom: 8px; }
+.conflicto-lados { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+.conflicto-lados > div { border: 1px solid var(--naranja); border-radius: 7px; padding: 8px 10px; min-width: 0; display: flex; flex-direction: column; background: var(--fondo); }
+.conflicto-lados > div + div { border-color: var(--azul); }
+.conflicto pre { flex: 1; margin: 6px 0 10px; font: 14px/1.45 var(--codigo); white-space: pre-wrap; overflow-wrap: anywhere; }
+.conflicto > p:last-child { margin-top: 10px; }

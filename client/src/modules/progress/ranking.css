@@ -1,0 +1,15 @@
+.ranking > p { margin-bottom: 14px; }
+.ranking .ranking-aviso { color: var(--texto-suave); }
+.ranking-entrada { margin-bottom: 16px; }
+.ranking-entrada div { display: flex; gap: 8px; margin: 4px 0 8px; }
+.ranking-entrada input { flex: 1; min-width: 0; font: 16px/1.4 var(--letra); color: var(--texto); background: var(--terminal); padding: 9px 12px; border: 1px solid var(--borde-fuerte); border-radius: 7px; }
+.ranking-ayuda { font-size: 14px; color: var(--texto-suave); }
+.ranking-error { margin-bottom: 8px; color: #ffb3ae; }
+.ranking-tabla { max-height: 46vh; overflow-y: auto; margin-bottom: 16px; }
+.ranking table { width: 100%; border-collapse: collapse; }
+.ranking th { position: sticky; top: 0; background: var(--panel); font-size: 13.5px; font-weight: 600; color: var(--texto-suave); text-align: left; }
+.ranking th, .ranking td { padding: 8px 10px; border-bottom: 1px solid var(--borde); }
+.ranking td:nth-child(2) { overflow-wrap: anywhere; }
+.ranking td:not(:nth-child(2)) { font-family: var(--codigo); font-size: 14px; }
+.ranking :is(th, td):nth-child(n + 3) { text-align: right; }
+.ranking .propia { background: var(--fondo-verde); font-weight: 600; }

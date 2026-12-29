@@ -1,0 +1,11 @@
+.cabecera {
+  display: flex; align-items: center; gap: 12px 24px; padding: 10px 16px;
+  background: var(--panel); border-bottom: 1px solid var(--borde);
+}
+.cabecera h1, .menu button { display: flex; align-items: center; gap: 8px; }
+.cabecera h1 { font: 700 18px/1.2 var(--codigo); white-space: nowrap; }
+.menu { display: flex; gap: 8px; }
+.menu button { padding: 8px 12px; }
+.menu svg { flex: none; }
+.contador { min-width: 20px; padding: 2px 6px; border-radius: 10px; background: #b62324; color: #fff; font: 700 12px/1.35 var(--codigo); text-align: center; }
+.jugador { margin: 14px 6px 0; font-size: 13.5px; color: var(--texto-suave); overflow-wrap: anywhere; }

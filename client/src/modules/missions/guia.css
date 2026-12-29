@@ -1,0 +1,43 @@
+.guia { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 16px; box-shadow: var(--sombra), var(--filo); }
+.guia.completa { border-color: var(--verde); }
+.titular { margin-bottom: 10px; }
+.titular p { font: 13px/1.5 var(--codigo); color: var(--texto-suave); }
+.titular h2 { font-size: 22px; line-height: 1.2; }
+.guia > .botones { padding-top: 12px; }
+.paso { margin: 14px 0 8px; font-weight: 600; }
+
+.objetivos li { position: relative; padding: 0 0 9px 28px; color: var(--texto-suave); }
+.objetivos li::before {
+  content: ""; position: absolute; left: 0; top: 4px; z-index: 1; width: 16px; height: 16px;
+  border: 2px solid var(--borde-fuerte); border-radius: 50%; background: var(--panel);
+}
+.objetivos li:not(:last-child)::after { content: ""; position: absolute; left: 7px; top: 12px; bottom: -8px; width: 2px; background: var(--borde-fuerte); }
+.objetivos strong { font-weight: 400; }
+.objetivos .actual { color: var(--texto); }
+.objetivos .actual strong { font-weight: 600; }
+.objetivos .actual::before { border-color: var(--azul); background: radial-gradient(circle, var(--azul) 0 3px, var(--panel) 3.6px); }
+.objetivos .hecho::before {
+  content: "✓"; border-color: var(--verde); background: var(--verde); color: #04120a;
+  font: 700 11px/12px var(--letra); text-align: center;
+}
+.objetivos .hecho::after { background: var(--verde) !important; }
+/* Si te equivocas, el paso actual también se pone rojo */
+.con-error .objetivos .actual::before { content: "✗"; border-color: var(--rojo); background: var(--rojo); color: #1c0505; font: 700 11px/12px var(--letra); text-align: center; }
+
+.idea { max-width: 62ch; }
+.poner { margin: 2px 0 10px; }
+.pista, .aviso, .final { border: 1px solid; border-radius: 7px; padding: 8px 12px; margin-bottom: 8px; max-width: 64ch; }
+.pista { background: var(--fondo-azul); border-color: #2b5a94; }
+.aviso { background: var(--fondo-ambar); border-color: #7d6020; }
+.final { background: var(--fondo-verde); border-color: #2a7a3e; }
+.final-puntos { font-weight: 600; color: var(--verde); }
+
+/* ---------- Errores ---------- */
+
+.tarjeta-error { margin: 12px 0; padding: 10px 12px; background: var(--fondo-rojo); border: 1px solid #a4373a; border-radius: 8px; box-shadow: var(--sombra); animation: sacudir .4s; }
+.tarjeta-error h3 { font-size: 15.5px; color: var(--rojo); }
+.tarjeta-error > code { display: block; margin: 6px 0; padding: 5px 9px; background: var(--terminal); color: #ffb3ae; }
+.tarjeta-error p { margin-bottom: 6px; }
+.tarjeta-error .botones { margin-top: 8px; }
+.tarjeta-error button { padding: 7px 11px; font-size: 13.5px; }
+.ideas li { margin-top: 8px; padding: 8px 12px; border: 1px solid var(--borde); border-radius: 7px; }
