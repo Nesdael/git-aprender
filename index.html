@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metro Git: aprende Git jugando</title>
+  <meta name="description" content="Un juego para aprender Git, GitHub y Gitflow desde cero.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316202c'/%3E%3Cpath d='M0 16h32' stroke='%23e0322b' stroke-width='6'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <!-- El tren se dibuja una vez aquí y se reutiliza con <use> -->
+  <svg width="0" height="0" class="oculto-svg" aria-hidden="true">
+    <symbol id="tren" viewBox="0 0 64 34">
+      <rect x="1" y="1" width="62" height="26" rx="8" fill="#16202c"/>
+      <rect x="7" y="7" width="13" height="10" rx="2" fill="#ffd23f"/>
+      <rect x="24" y="7" width="13" height="10" rx="2" fill="#ffd23f"/>
+      <path d="M41 7h9a7 7 0 0 1 7 7v3H41z" fill="#cfe6f7"/>
+      <circle cx="16" cy="29" r="4" fill="#16202c"/>
+      <circle cx="48" cy="29" r="4" fill="#16202c"/>
+    </symbol>
+  </svg>
+
+  <header class="cabecera">
+    <h1>Metro Git</h1>
+    <div class="avance">
+      <span id="avance-texto"></span>
+      <div class="barra" aria-hidden="true"><div id="barra-relleno"></div></div>
+    </div>
+    <p class="puntos"><strong id="puntos">0</strong> puntos</p>
+    <nav class="menu" aria-label="Menú">
+      <button type="button" id="abrir-mapa">Misiones</button>
+      <button type="button" id="abrir-libre">Modo libre</button>
+      <button type="button" id="abrir-chuleta">Chuleta</button>
+      <button type="button" id="abrir-insignias">Insignias</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="mision" id="mision" aria-label="Misión">
+      <div class="mision-historia">
+        <p class="mision-nivel" id="mision-nivel"></p>
+        <h2 id="mision-titulo" tabindex="-1"></h2>
+        <p id="mision-historia"></p>
+      </div>
+      <div class="mision-tareas">
+        <ol id="objetivos"></ol>
+        <ul id="ideas" hidden></ul>
+        <div class="botones">
+          <button type="button" id="siguiente" class="principal" hidden>Siguiente misión</button>
+          <button type="button" id="pista">Pedir pista</button>
+          <button type="button" id="ejemplo" hidden>Cargar un ejemplo con ramas</button>
+          <button type="button" id="reiniciar">Reiniciar misión</button>
+        </div>
+      </div>
+      <div class="mision-ayuda" aria-live="polite">
+        <div id="pistas"></div>
+        <p class="aviso" id="aviso" hidden></p>
+        <div class="final" id="final" hidden></div>
+      </div>
+    </section>
+
+    <!-- En celular, data-vista dice cuál de los dos paneles se ve -->
+    <div class="taller" id="taller" data-vista="dibujo">
+      <div class="pestanas">
+        <button type="button" data-ver="dibujo" aria-pressed="true">Dibujo</button>
+        <button type="button" data-ver="zonas" aria-pressed="false">Zonas y archivos</button>
+      </div>
+
+      <div class="lateral">
+      <section class="panel panel-dibujo" aria-label="Dibujo del repositorio">
+        <h3>Tu repositorio</h3>
+        <p class="nota-dibujo" id="nota-dibujo" hidden>Apagados: commits fuera de la línea. <code>git reflog</code> los recuerda.</p>
+        <div class="lienzo" id="lienzo" tabindex="0" role="group" aria-label="Plano del repositorio, se puede desplazar">
+          <svg id="dibujo" role="img"></svg>
+        </div>
+      </section>
+
+      <section class="panel panel-zonas" aria-label="Las tres zonas">
+        <div class="zonas" id="zonas"></div>
+        <p class="cajon" id="cajon" hidden></p>
+      </section>
+      </div>
+
+      <section class="terminal" id="terminal" aria-label="Terminal">
+        <div class="salida" id="salida" role="log" tabindex="0" aria-label="Resultado de los comandos"></div>
+        <form id="formulario" autocomplete="off">
+          <label for="entrada" id="indicador"></label>
+          <input id="entrada" type="text" autocapitalize="none" autocorrect="off" spellcheck="false"
+                 enterkeyhint="go" aria-label="Escribe un comando">
+        </form>
+        <div class="atajos" id="atajos" aria-label="Atajos para escribir"></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-titulo">
+    <form method="dialog">
+      <h2 id="editor-titulo"></h2>
+      <div class="conflicto" id="conflicto" hidden>
+        <p id="conflicto-titulo"></p>
+        <div class="conflicto-lados">
+          <div><strong>Lo tuyo (HEAD)</strong><pre id="conflicto-nuestro"></pre><button type="button" data-lado="nuestro">Quedarme con esto</button></div>
+          <div><strong id="conflicto-otro"></strong><pre id="conflicto-suyo"></pre><button type="button" data-lado="suyo">Quedarme con esto</button></div>
+        </div>
+        <button type="button" data-lado="ambos">Quedarme con los dos</button>
+        <p>O edita el texto a mano:</p>
+      </div>
+      <textarea id="editor-texto" spellcheck="false" aria-label="Contenido del archivo"></textarea>
+      <div class="botones">
+        <button value="guardar" class="principal">Guardar</button>
+        <button value="cancelar">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="mapa" aria-labelledby="mapa-titulo">
+    <h2 id="mapa-titulo">Misiones</h2>
+    <div id="mapa-niveles"></div>
+    <div class="botones">
+      <button type="button" class="principal" data-cerrar>Cerrar</button>
+      <button type="button" id="borrar-progreso">Borrar mi progreso</button>
+    </div>
+  </dialog>
+
+  <dialog id="chuleta" aria-labelledby="chuleta-titulo">
+    <h2 id="chuleta-titulo">Chuleta de comandos</h2>
+    <label for="buscar">Busca un comando o lo que quieres hacer</label>
+    <input id="buscar" type="search" placeholder="Por ejemplo: staging, deshacer, historial" autocapitalize="none" autocomplete="off">
+    <div id="chuleta-lista"></div>
+    <div class="botones"><button type="button" class="principal" data-cerrar>Cerrar</button></div>
+  </dialog>
+
+  <dialog id="insignias" aria-labelledby="insignias-titulo">
+    <h2 id="insignias-titulo">Tus insignias</h2>
+    <ul id="insignias-lista"></ul>
+    <div class="botones"><button type="button" class="principal" data-cerrar>Cerrar</button></div>
+  </dialog>
+
+  <dialog id="quiz" aria-labelledby="quiz-titulo">
+    <h2 id="quiz-titulo"></h2>
+    <div id="quiz-cuerpo"></div>
+    <div class="botones">
+      <button type="button" class="principal" id="quiz-seguir"></button>
+      <button type="button" data-cerrar>Salir</button>
+    </div>
+  </dialog>
+
+  <div class="anuncio" id="anuncio" role="status"></div>
+
+  <script src="js/git.js"></script>
+  <script src="js/git-deshacer.js"></script>
+  <script src="js/git-ramas.js"></script>
+  <script src="js/consola.js"></script>
+  <script src="js/misiones.js"></script>
+  <script src="js/extras.js"></script>
+  <script src="js/dibujo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
