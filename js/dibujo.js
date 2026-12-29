@@ -33,7 +33,7 @@ function ubicarCommits(git) {
 
   const importancia = (rama) => ['develop', 'main'].indexOf(rama);
   const ramas = Object.keys(git.ramas).sort((a, b) => importancia(b) - importancia(a));
-  const sueltos = [git.HEAD.commit, ...Object.values(git.etiquetas).map((e) => e.id)].filter(Boolean);
+  const sueltos = [git.HEAD.commit, ...Object.values(git.remotas), ...Object.values(git.etiquetas).map((e) => e.id)].filter(Boolean);
   const vivos = new Set([...ramas.map((r) => git.ramas[r]), ...sueltos].flatMap((id) => [...ancestros(git, id)]));
   const puntas = [
     ...ramas.map((rama) => ({ rama, id: git.ramas[rama] })),
@@ -56,11 +56,12 @@ function ubicarCommits(git) {
   return lugares;
 }
 
-// Letreros de cada commit, de abajo arriba: etiquetas, otras ramas y la rama actual.
+// Letreros de cada commit, de abajo arriba: etiquetas, ramas de GitHub, otras ramas y la rama actual.
 function repartirLetreros(git) {
   const letreros = {};
   const poner = (id, letrero) => { if (id) (letreros[id] ??= []).push(letrero); };
-  for (const [nombre, { id }] of Object.entries(git.etiquetas)) poner(id, { nombre, etiqueta: true });
+  for (const [nombre, { id }] of Object.entries(git.etiquetas)) poner(id, { nombre, tipo: 'etiqueta' });
+  for (const [nombre, id] of Object.entries(git.remotas)) poner(id, { nombre, tipo: 'remota' });
   for (const [nombre, id] of Object.entries(git.ramas)) if (nombre !== git.HEAD.rama) poner(id, { nombre });
   if (git.HEAD.rama) poner(git.ramas[git.HEAD.rama], { nombre: git.HEAD.rama });
   return letreros;
@@ -80,10 +81,11 @@ function crearDibujo(svg, lienzo, nota) {
   const colores = new Map();       // rama -> color, para que no cambie de un dibujo a otro
   const coloresCommit = new Map(); // commit -> color, por si su rama se borra
 
-  function colorDeRama(rama) {
+  function colorDeRama(rama, conDevelop) {
     if (tiene(COLOR_FIJO, rama)) return COLOR_FIJO[rama];
     if (!colores.has(rama)) {
-      const libre = COLORES.find((c) => ![...colores.values()].includes(c));
+      const gastados = [...colores.values(), conDevelop ? COLOR_FIJO.develop : ''];
+      const libre = COLORES.find((c) => !gastados.includes(c));
       colores.set(rama, libre ?? COLORES[colores.size % COLORES.length]);
     }
     return colores.get(rama);
@@ -136,7 +138,7 @@ function crearDibujo(svg, lienzo, nota) {
     } else {
       for (const [id, lugar] of lugares) {
         const commit = git.commits[id];
-        if (lugar.rama) coloresCommit.set(id, colorDeRama(lugar.rama));
+        if (lugar.rama) coloresCommit.set(id, colorDeRama(lugar.rama, tiene(git.ramas, 'develop')));
         const color = coloresCommit.get(id) ?? '#6b7a89';
         commit.padres.forEach((padre, i) => {
           const via = colocar(`via${i}-${id}`, 0, 0, () => [crearSvg('path', { class: 'via' })], capaVias);
@@ -167,14 +169,14 @@ function crearDibujo(svg, lienzo, nota) {
       }
       for (const [id, lista] of Object.entries(letreros)) {
         const [x, y] = punto(id);
-        lista.forEach(({ nombre, etiqueta }, i) => {
+        lista.forEach(({ nombre, tipo = 'rama' }, i) => {
           const texto = recortar(nombre, 24);
           const ancho = texto.length * 8.6 + 20;
-          const color = etiqueta ? '' : `fill: ${colorDeRama(nombre)}`;
-          colocar(`${etiqueta ? 'etiqueta' : 'rama'}-${nombre}`, x, y - 32 - i * LETRERO, () => [
+          const color = tipo === 'rama' ? `fill: ${colorDeRama(nombre, tiene(git.ramas, 'develop'))}` : '';
+          colocar(`${tipo}-${nombre}`, x, y - 32 - i * LETRERO, () => [
             crearSvg('path', { d: 'M0 0V17', class: 'poste' }),
-            crearSvg('rect', { x: -ancho / 2, y: -12, width: ancho, height: 24, rx: etiqueta ? 12 : 4, style: color, class: etiqueta ? 'etiqueta' : 'letrero' }),
-            crearSvg('text', { y: 5, class: etiqueta ? 'etiqueta-texto' : 'letrero-texto' }, texto),
+            crearSvg('rect', { x: -ancho / 2, y: -12, width: ancho, height: 24, rx: tipo === 'etiqueta' ? 12 : 4, style: color, class: tipo }),
+            crearSvg('text', { y: 5, class: `${tipo}-texto` }, texto),
           ]);
         });
       }

@@ -181,7 +181,28 @@ function crearRama(git, nombre, origen) {
       : mal([`fatal: nombre de objeto no válido: '${git.HEAD.rama}'.`], 'Una rama apunta a un commit, y aquí todavía no hay ninguno.');
   }
   git.ramas[nombre] = commit.id;
+  if (tiene(git.remotas, origen ?? '')) seguirRemota(git, nombre, origen);
   return null;
+}
+
+function seguirRemota(git, rama, remota) {
+  const barra = remota.indexOf('/');
+  git.seguimiento[rama] = { remoto: remota.slice(0, barra), rama: remota.slice(barra + 1) };
+}
+
+// Si la rama solo existe en GitHub, crea la local a partir de ella.
+function crearDesdeRemota(git, nombre) {
+  const remota = Object.keys(git.remotas).find((r) => r.slice(r.indexOf('/') + 1) === nombre);
+  if (!remota) return null;
+  if (git.fusion) return operacionEnCurso(git);
+  crearRama(git, nombre, remota);
+  const respuesta = irA(git, { rama: nombre }, nombre);
+  if (respuesta.error) {
+    delete git.ramas[nombre];
+    delete git.seguimiento[nombre];
+    return respuesta;
+  }
+  return bien([`rama '${nombre}' configurada para rastrear '${remota}'.`, `Cambiado a nueva rama '${nombre}'`]);
 }
 
 // Mueve HEAD a una rama o a un commit suelto.
@@ -198,7 +219,7 @@ function irA(git, HEAD, nombre) {
   git.anterior = { ...git.HEAD };
   git.HEAD = HEAD;
   git.reflog.unshift({ id: destino.id, texto: `checkout: moving from ${desde} to ${nombre}` });
-  if (HEAD.rama) return bien([`Cambiado a rama '${HEAD.rama}'`]);
+  if (HEAD.rama) return bien([`Cambiado a rama '${HEAD.rama}'`, ...textoSeguimiento(git)]);
   return bien([`Nota: cambiando a '${nombre}'.`, `HEAD está ahora en ${enUnaLinea(destino)}`],
     'HEAD quedó suelto: apunta a un commit y no a una rama. Puedes mirar sin miedo. Si vas a hacer commits, crea antes una rama con `git switch -c nombre`.');
 }
@@ -248,17 +269,28 @@ Object.assign(COMANDOS_GIT, {
   branch(git, args) {
     const opcion = args.find((a) => a.startsWith('-'));
     const nombres = args.filter((a) => !a.startsWith('-'));
-    const listar = !args.length || ['-v', '--list', '-l'].includes(opcion);
+    const listar = !args.length || ['-v', '-vv', '--list', '-l', '-a', '-r'].includes(opcion);
+    if (opcion === '-u' || opcion?.startsWith('--set-upstream-to')) {
+      const remota = opcion.includes('=') ? opcion.split('=')[1] : nombres[0];
+      if (!tiene(git.remotas, remota ?? '')) return mal([`fatal: la rama de upstream solicitada '${remota ?? ''}' no existe`], 'Mira las ramas remotas con `git branch -r`.');
+      seguirRemota(git, git.HEAD.rama, remota);
+      return bien([`rama '${git.HEAD.rama}' configurada para rastrear '${remota}'.`]);
+    }
 
     if (opcion === '--show-current') return bien(git.HEAD.rama ? [git.HEAD.rama] : []);
     if (listar && !nombres.length) {
       const ramas = Object.keys(git.ramas).sort();
-      const lineas = ramas.map((r) => {
-        const detalle = opcion === '-v' ? ` ${enUnaLinea(git.commits[git.ramas[r]])}` : '';
+      const lineas = opcion === '-r' ? [] : ramas.map((r) => {
+        const seguida = opcion === '-vv' && ramaSeguida(git, r) ? ` [${ramaSeguida(git, r)}]` : '';
+        const [id, ...mensaje] = enUnaLinea(git.commits[git.ramas[r]]).split(' ');
+        const detalle = opcion?.startsWith('-v') ? ` ${id}${seguida} ${mensaje.join(' ')}` : '';
         return r === git.HEAD.rama ? { texto: `* ${r}${detalle}`, clase: 'verde' } : `  ${r}${detalle}`;
       });
+      if (opcion === '-a' || opcion === '-r') {
+        lineas.push(...Object.keys(git.remotas).sort().map((r) => ({ texto: `  ${opcion === '-a' ? 'remotes/' : ''}${r}`, clase: 'rojo' })));
+      }
       if (git.HEAD.commit) lineas.unshift({ texto: `* (HEAD desacoplada en ${git.HEAD.commit.slice(0, 7)})`, clase: 'verde' });
-      return bien(lineas, lineas.length ? '' : 'Aún no hay ramas: la primera aparece con el primer commit.');
+      return bien(lineas, lineas.length || opcion === '-r' ? '' : 'Aún no hay ramas: la primera aparece con el primer commit.');
     }
     if (['-d', '-D', '--delete'].includes(opcion)) {
       if (!nombres.length) return mal(['fatal: se requiere el nombre de la rama'], 'Escribe qué rama quieres borrar.');
@@ -270,11 +302,14 @@ Object.assign(COMANDOS_GIT, {
             'Primero cámbiate a otra rama, por ejemplo con `git switch main`.');
         }
         const id = git.ramas[nombre];
-        if (opcion !== '-D' && !esAncestro(git, id, commitActual(git)?.id)) {
+        const seguida = ramaSeguida(git, nombre);
+        const aSalvo = esAncestro(git, id, commitActual(git)?.id) || (seguida && esAncestro(git, id, git.remotas[seguida]));
+        if (opcion !== '-D' && !aSalvo) {
           return mal([...lineas, `error: la rama '${nombre}' no está completamente fusionada`],
             `Tiene commits que no están en tu rama actual. Fusiónala antes. Si de verdad quieres tirarla, usa \`git branch -D ${nombre}\`.`);
         }
         delete git.ramas[nombre];
+        delete git.seguimiento[nombre];
         lineas.push(`Eliminada la rama ${nombre} (era ${id.slice(0, 7)}).`);
       }
       return bien(lineas);
@@ -292,6 +327,8 @@ Object.assign(COMANDOS_GIT, {
         const id = git.ramas[viejo];
         delete git.ramas[viejo];
         git.ramas[nuevo] = id;
+        if (git.seguimiento[viejo]) git.seguimiento[nuevo] = git.seguimiento[viejo];
+        delete git.seguimiento[viejo];
       }
       if (git.HEAD.rama === viejo) git.HEAD = { rama: nuevo };
       return bien();
@@ -314,10 +351,14 @@ Object.assign(COMANDOS_GIT, {
     if (args.length > 1) return mal(['fatal: solo se espera una referencia'], 'Para crear una rama e ir a ella: `git switch -c nombre`.');
     if (tiene(git.ramas, args[0])) return irA(git, { rama: args[0] }, args[0]);
     if (buscarCommit(git, args[0])) {
+      if (tiene(git.remotas, args[0])) {
+        const corto = args[0].slice(args[0].indexOf('/') + 1);
+        return mal([`fatal: se esperaba una rama, se obtuvo una rama remota '${args[0]}'`], `Escribe solo el nombre: \`git switch ${corto}\`.`);
+      }
       return mal([`fatal: se esperaba una rama, se obtuvo '${args[0]}'`],
         `Eso es un commit, no una rama. Para mirarlo sin rama: \`git switch --detach ${args[0]}\`.`);
     }
-    return ramaDesconocida(git, args[0]);
+    return crearDesdeRemota(git, args[0]) ?? ramaDesconocida(git, args[0]);
   },
 
   checkout(git, args) {
@@ -330,7 +371,7 @@ Object.assign(COMANDOS_GIT, {
       if (tiene(git.ramas, args[0])) return irA(git, { rama: args[0] }, args[0]);
       const commit = buscarCommit(git, args[0]);
       if (commit) return irA(git, { commit: commit.id }, args[0]);
-      if (!tiene(git.staging, args[0]) && args[0] !== '.') return ramaDesconocida(git, args[0]);
+      if (!tiene(git.staging, args[0]) && args[0] !== '.') return crearDesdeRemota(git, args[0]) ?? ramaDesconocida(git, args[0]);
     }
     // Con archivos hace lo mismo que restore.
     const separador = args.indexOf('--');
@@ -379,7 +420,8 @@ Object.assign(COMANDOS_GIT, {
       return mal(['fatal: No es posible hacer fast-forward, abortando.'], 'Las dos ramas avanzaron por separado: hace falta un commit de fusión.');
     }
     const destino = git.HEAD.rama && git.HEAD.rama !== 'main' ? ` into ${git.HEAD.rama}` : '';
-    const tipoRef = tiene(git.ramas, nombre) ? 'branch' : etiquetaDe(git, nombre) ? 'tag' : 'commit';
+    const tipoRef = tiene(git.ramas, nombre) ? 'branch' : tiene(git.remotas, nombre) ? 'remote-tracking branch'
+      : etiquetaDe(git, nombre) ? 'tag' : 'commit';
     const respuesta = aplicarCambios(git, {
       tipo: 'merge',
       base: git.commits[ancestroComun(git, actual.id, otro.id)]?.archivos ?? {},

@@ -49,6 +49,7 @@
         <div class="botones">
           <button type="button" id="siguiente" class="principal" hidden>Siguiente misión</button>
           <button type="button" id="pista">Pedir pista</button>
+          <button type="button" id="abrir-flujos" hidden>Comparar flujos</button>
           <button type="button" id="ejemplo" hidden>Cargar un ejemplo con ramas</button>
           <button type="button" id="reiniciar">Reiniciar misión</button>
         </div>
@@ -60,14 +61,15 @@
       </div>
     </section>
 
-    <!-- En celular, data-vista dice cuál de los dos paneles se ve -->
+    <!-- data-vista dice qué panel se ve: dibujo, zonas o github -->
     <div class="taller" id="taller" data-vista="dibujo">
-      <div class="pestanas">
-        <button type="button" data-ver="dibujo" aria-pressed="true">Dibujo</button>
-        <button type="button" data-ver="zonas" aria-pressed="false">Zonas y archivos</button>
+      <div class="lateral">
+      <div class="pestanas" id="pestanas">
+        <button type="button" data-ver="dibujo" aria-pressed="true"><span class="en-celular">Dibujo</span><span class="en-computador">Tu computador</span></button>
+        <button type="button" data-ver="zonas" class="en-celular" aria-pressed="false">Zonas y archivos</button>
+        <button type="button" data-ver="github" id="ver-github" aria-pressed="false" hidden>GitHub</button>
       </div>
 
-      <div class="lateral">
       <section class="panel panel-dibujo" aria-label="Dibujo del repositorio">
         <h3>Tu repositorio</h3>
         <p class="nota-dibujo" id="nota-dibujo" hidden>Apagados: commits fuera de la línea. <code>git reflog</code> los recuerda.</p>
@@ -80,6 +82,8 @@
         <div class="zonas" id="zonas"></div>
         <p class="cajon" id="cajon" hidden></p>
       </section>
+
+      <section class="panel panel-github" id="github" aria-label="GitHub simulado"></section>
       </div>
 
       <section class="terminal" id="terminal" aria-label="Terminal">
@@ -128,6 +132,15 @@
     <label for="buscar">Busca un comando o lo que quieres hacer</label>
     <input id="buscar" type="search" placeholder="Por ejemplo: staging, deshacer, historial" autocapitalize="none" autocomplete="off">
     <div id="chuleta-lista"></div>
+    <div class="botones">
+      <button type="button" class="principal" data-cerrar>Cerrar</button>
+      <button type="button" id="chuleta-flujos">Comparar flujos de trabajo</button>
+    </div>
+  </dialog>
+
+  <dialog id="flujos" aria-labelledby="flujos-titulo">
+    <h2 id="flujos-titulo">¿Qué flujo de trabajo conviene?</h2>
+    <div id="flujos-lista"></div>
     <div class="botones"><button type="button" class="principal" data-cerrar>Cerrar</button></div>
   </dialog>
 
@@ -151,10 +164,13 @@
   <script src="js/git.js"></script>
   <script src="js/git-deshacer.js"></script>
   <script src="js/git-ramas.js"></script>
+  <script src="js/github.js"></script>
   <script src="js/consola.js"></script>
   <script src="js/misiones.js"></script>
+  <script src="js/misiones-equipo.js"></script>
   <script src="js/extras.js"></script>
   <script src="js/dibujo.js"></script>
+  <script src="js/github-vista.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

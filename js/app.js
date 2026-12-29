@@ -42,6 +42,13 @@ let posicion = 0;
 
 const dibujarRepositorio = crearDibujo($('dibujo'), $('lienzo'), $('nota-dibujo'));
 const dibujarZonas = crearZonas($('zonas'), $('cajon'), abrirEditor);
+const dibujarGithub = crearVistaGithub($('github'), {
+  alCambiar: () => { comprobarMision(); actualizar(); bajarTerminal(); },
+  alClonar: (comando) => {
+    $('entrada').value = comando;
+    $('entrada').focus();
+  },
+});
 
 // ---------- Texto ----------
 
@@ -81,7 +88,11 @@ function empezarMision(id) {
   mision = MISIONES.find((m) => m.id === id) ?? MISIONES[0];
   if (id === MODO_LIBRE.id) mision = MODO_LIBRE;
   git = (mision.libre && cargarLibre()) || prepararMision(mision, progreso.nombre || undefined);
-  if (mision.libre) prepararFirma();
+  if (mision.libre) {
+    prepararFirma();
+    if (!git.github) mision.github(git); // se guardó con una versión anterior del juego
+  }
+  mostrarVista('dibujo');
   pistas = mision.objetivos.map(() => 0);
   logrados = revisarObjetivos(mision, git);
   terminada = false;
@@ -134,6 +145,9 @@ $('ejemplo').addEventListener('click', () => {
 function actualizar(animar = true) {
   dibujarRepositorio(git);
   dibujarZonas(git, animar);
+  dibujarGithub(git);
+  $('ver-github').hidden = !git.github;
+  $('pestanas').classList.toggle('sin-github', !git.github);
   mostrarMision();
   mostrarAvance();
   $('indicador').textContent = textoIndicador();
@@ -152,6 +166,7 @@ const objetivoActual = () => logrados.indexOf(false);
 function mostrarMision() {
   const nivel = NIVELES.find((n) => n.numero === mision.nivel);
   $('mision-nivel').textContent = nivel ? `Nivel ${nivel.numero}: ${nivel.titulo}` : 'Sin puntos ni prisas';
+  $('abrir-flujos').hidden = !mision.flujos;
   $('ideas').hidden = $('ejemplo').hidden = !mision.libre;
   $('ideas').replaceChildren(...(mision.ideas ?? []).map((idea) => crear('li', '', idea)));
   $('reiniciar').textContent = mision.libre ? 'Empezar vacío' : 'Reiniciar misión';
@@ -159,6 +174,11 @@ function mostrarMision() {
   escribir($('mision-historia'), mision.historia);
 
   const actual = terminada ? -1 : objetivoActual();
+  // En las misiones largas solo se ven los pasos cercanos.
+  const total = mision.objetivos.length;
+  const larga = total > 4 && !terminada;
+  const primero = larga ? Math.min(Math.max(0, actual - 1), total - 4) : 0;
+  if (larga) $('mision-nivel').textContent += `. Paso ${actual + 1} de ${total}`;
   $('objetivos').replaceChildren(...mision.objetivos.map((objetivo, i) => {
     const hecho = terminada || logrados[i];
     const fila = crear('li', hecho ? 'hecho' : i === actual ? 'actual' : '');
@@ -169,10 +189,12 @@ function mostrarMision() {
       fila.append(crear('p', 'idea', objetivo.idea));
     }
     return fila;
-  }));
+  }).slice(primero, larga ? primero + 4 : total));
 
   const objetivo = mision.objetivos[actual];
-  const ayudas = objetivo ? [objetivo.pista, `Escribe: \`${objetivo.solucion}\``].slice(0, pistas[actual]) : [];
+  const solucion = objetivo?.hacer ? objetivo.solucion : `Escribe: \`${objetivo?.solucion}\``;
+  const ayudas = objetivo ? [objetivo.pista, solucion].slice(0, pistas[actual]) : [];
+  $('ver-github').classList.toggle('toca', Boolean(objetivo?.hacer) && !mision.flujos);
   $('pistas').replaceChildren(...ayudas.map((ayuda) => crear('p', 'pista', ayuda)));
 
   const aviso = terminada ? '' : mision.aviso?.(git, logrados) ?? '';
@@ -201,6 +223,11 @@ function pasoSiguiente() {
 function comprobarMision() {
   if (terminada || mision.libre) return;
   const antes = logrados.filter(Boolean).length;
+  const vera = mision.companero?.(git); // la compañera responde a lo que hiciste
+  if (vera) {
+    imprimirNota(`Vera: ${vera}`, 'vera');
+    if (matchMedia('(max-width: 899px)').matches) anunciar(`Vera: ${vera}`); // allí la terminal puede no verse
+  }
   logrados = revisarObjetivos(mision, git, logrados);
   if (logrados.every(Boolean)) return completarMision();
 
@@ -321,7 +348,8 @@ function autocompletar() {
   const partes = $('entrada').value.split(' ');
   const palabra = partes[partes.length - 1];
   if (!palabra) return false;
-  let opciones = [...Object.keys(git.archivos), ...(partes[0] === 'git' ? Object.keys(git.ramas) : [])];
+  let opciones = [...Object.keys(git.archivos), 
+    ...(partes[0] === 'git' ? Object.keys({ ...git.ramas, ...git.remotas, ...git.remotos }) : [])];
   if (partes.length === 1) opciones = ['git', ...Object.keys(COMANDOS_CONSOLA)];
   else if (partes.length === 2 && partes[0] === 'git') opciones = Object.keys(COMANDOS_GIT);
   const encontradas = opciones.filter((o) => o.startsWith(palabra));
@@ -337,7 +365,7 @@ $('salida').addEventListener('click', () => {
 });
 
 // Botones para escribir menos en el celular. La barra | marca dónde queda el cursor.
-for (const atajo of ['git ', 'status', 'add ', 'commit -m "|"', 'log', 'diff', 'switch ', 'merge ', 'restore ', 'reset ', 'stash', '--', 'HEAD~1', '"|"', '↑']) {
+for (const atajo of ['git ', 'status', 'add ', 'commit -m "|"', 'log', 'diff', 'switch ', 'push ', 'pull ', '-u origin ', 'merge ', 'restore ', 'reset ', 'stash', '--', 'HEAD~1', '"|"', '↑']) {
   const boton = crear('button', '', atajo.replace('|', '').trim());
   boton.type = 'button';
   if (atajo === '↑') boton.setAttribute('aria-label', 'Comando anterior');
@@ -415,7 +443,6 @@ function mostrarMapa() {
     const bloque = crear('section', 'mapa-nivel');
     bloque.append(crear('h3', '', `${nivel.numero}. ${nivel.titulo}`));
     const suyas = MISIONES.filter((m) => m.nivel === nivel.numero);
-    if (!suyas.length) bloque.append(crear('p', '', 'En construcción'));
     const fila = (titulo, detalle, hecha, abierta, alPulsar) => {
       const boton = crear('button', hecha ? 'hecha' : '');
       boton.type = 'button';
@@ -510,7 +537,7 @@ function terminarQuiz() {
   $('quiz-cuerpo').replaceChildren(
     crear('p', 'quiz-pregunta', `${aciertos} de ${total} aciertos: ${aciertos * PUNTOS_PREGUNTA} puntos`),
     crear('p', '', aciertos === total ? '¡Pleno! Dominas este nivel.' : 'Puedes repetirlo cuando quieras desde «Misiones». Se guarda tu mejor resultado.'),
-    ...(siguiente ? [] : [crear('p', '', 'Por ahora este es el final de la línea. El próximo nivel está en construcción.')])
+    ...(siguiente ? [] : [crear('p', '', 'Este es el final de la línea: ya conoces Git, GitHub y Gitflow. Para seguir practicando tienes el modo libre.')])
   );
   $('quiz-seguir').textContent = siguiente ? 'Ir al siguiente nivel' : 'Volver a la terminal';
 }
@@ -585,13 +612,34 @@ $('abrir-chuleta').addEventListener('click', () => {
   $('chuleta').showModal();
 });
 
-// ---------- Pestañas del celular ----------
+// ---------- Comparación de flujos ----------
 
+function abrirFlujos() {
+  $('flujos-lista').replaceChildren(...FLUJOS.map((flujo) => {
+    const bloque = crear('section');
+    bloque.append(crear('h3', '', flujo.nombre), crear('p', '', flujo.como),
+      crear('p', 'conviene', `Conviene si ${flujo.conviene}`), crear('p', 'no-conviene', `No conviene si ${flujo.evita}`));
+    return bloque;
+  }));
+  $('flujos').showModal();
+}
+$('abrir-flujos').addEventListener('click', () => {
+  abrirFlujos();
+  if (!usado(git, 'ver-flujos')) git.registro.push('ver-flujos');
+  comprobarMision();
+  actualizar();
+  bajarTerminal();
+});
+$('chuleta-flujos').addEventListener('click', () => { $('chuleta').close(); abrirFlujos(); });
+
+// ---------- Pestañas: dibujo, zonas y GitHub ----------
+
+function mostrarVista(vista) {
+  $('taller').dataset.vista = vista;
+  for (const b of document.querySelectorAll('[data-ver]')) b.setAttribute('aria-pressed', b.dataset.ver === vista);
+}
 for (const boton of document.querySelectorAll('[data-ver]')) {
-  boton.addEventListener('click', () => {
-    $('taller').dataset.vista = boton.dataset.ver;
-    for (const b of document.querySelectorAll('[data-ver]')) b.setAttribute('aria-pressed', b === boton);
-  });
+  boton.addEventListener('click', () => mostrarVista(boton.dataset.ver));
 }
 
 // ---------- Empezar ----------

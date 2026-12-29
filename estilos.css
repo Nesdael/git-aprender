@@ -158,7 +158,9 @@ main { padding: 14px 20px 20px; display: grid; gap: 14px; }
 .poste { stroke: var(--tinta); stroke-width: 3; }
 .etiqueta { fill: var(--amarillo); stroke: var(--tinta); stroke-width: 2; }
 #dibujo .etiqueta-texto { font-weight: 700; }
-#dibujo .letrero-texto { fill: #fff; font-weight: 700; font-size: 14px; }
+.remota { fill: #fff; stroke: #51606f; stroke-width: 2; }
+#dibujo .remota-texto { font-weight: 700; fill: #51606f; }
+#dibujo .rama-texto { fill: #fff; font-weight: 700; font-size: 14px; }
 #dibujo .head-texto { text-anchor: start; font-weight: 700; }
 
 /* ---------- Zonas ---------- */
@@ -216,6 +218,7 @@ main { padding: 14px 20px 20px; display: grid; gap: 14px; }
 .salida .ayuda { background: none; padding: 0; color: #a9b7c4; }
 .salida .explicacion { background: #40381a; color: #ffeeb0; }
 .salida .logro { background: #16402c; color: #bff0d3; }
+.salida .vera { background: #1b3a5c; color: #d5e8fb; }
 .salida code { background: rgb(255 255 255 / .14); }
 
 #formulario { display: flex; align-items: center; gap: 9px; padding: 10px 16px; border-top: 1px solid #2c3b4a; }
@@ -227,7 +230,58 @@ main { padding: 14px 20px 20px; display: grid; gap: 14px; }
   font: 16px/1.6 var(--codigo); /* 16px evita el zoom automático en iPhone */
 }
 .atajos { display: none; }
-.pestanas { display: none; }
+.pestanas { display: flex; }
+.pestanas button { flex: 1; border-radius: 0; }
+.pestanas button + button { border-left: 0; }
+.pestanas button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+/* Punto rojo: el objetivo actual se hace en GitHub */
+.pestanas .toca::after { content: ""; display: inline-block; width: 10px; height: 10px; margin-left: 8px; border-radius: 50%; background: var(--linea); }
+.taller:not([data-vista="github"]) .panel-github,
+.taller[data-vista="github"] .panel:not(.panel-github) { display: none; }
+
+/* ---------- GitHub simulado ---------- */
+
+.panel-github { padding: 12px 16px 16px; }
+.panel-github select, .panel-github input:not([type]), .panel-github textarea {
+  font: 16px/1.4 var(--letra); color: var(--tinta); background: var(--papel);
+  border: 2px solid var(--borde); border-radius: 6px; padding: 7px 9px; max-width: 100%;
+}
+.panel-github input:not([type]), .panel-github textarea { width: 100%; }
+.panel-github textarea { height: 68px; resize: vertical; }
+.panel-github h4 { margin: 8px 0 0; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
+.gh-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.gh-cabecera select { font-weight: 700; }
+.gh-menu { display: flex; overflow-x: auto; gap: 0 4px; margin: 8px 0 12px; border-bottom: 2px solid var(--borde); }
+.gh-menu button { background: none; border: 0; border-bottom: 4px solid transparent; border-radius: 0; padding: 9px 8px 6px; font-weight: 400; white-space: nowrap; flex: none; }
+.gh-menu [aria-pressed="true"] { border-color: var(--linea); font-weight: 700; }
+.gh-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: start; }
+.gh-cuerpo:focus { outline: none; }
+.gh-cuerpo > * { max-width: 100%; }
+.gh-cuerpo > .gh-lista, .gh-cuerpo > .gh-mensaje, .gh-cuerpo > .gh-campo, .gh-cuerpo > .gh-texto, .gh-cuerpo > .gh-check { width: 100%; }
+.gh-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.gh-campo > span { display: block; font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+.gh-casilla { display: flex; gap: 10px; align-items: flex-start; }
+.gh-casilla input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; }
+.gh-lista li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 0; border-top: 1px solid var(--borde); overflow-wrap: anywhere; }
+.gh-enlace { border: 0; padding: 4px 0; background: none; color: #155a9c; text-align: left; text-decoration: underline; overflow-wrap: anywhere; }
+.gh-sello { font-size: 13.5px; font-weight: 700; color: #fff; border-radius: 12px; padding: 2px 11px; background: var(--rojo); }
+.gh-sello.verde { background: var(--verde); }
+.gh-sello.morado { background: #6b3fa0; }
+.gh-mensaje { border: 2px solid var(--borde); border-radius: 6px; padding: 7px 12px; overflow-wrap: anywhere; }
+.gh-mensaje.aprobado { border-color: #7fc3a0; background: var(--verde-claro); }
+.gh-mensaje.cambios { border-color: #e0a19d; background: #fbe3e1; }
+.gh-texto { margin: 0; padding: 8px 12px; background: #f3f5f7; border-radius: 6px; font: 14px/1.5 var(--codigo); white-space: pre-wrap; overflow-wrap: anywhere; }
+.gh-diff .verde { background: var(--verde-claro); color: #0c5936; }
+.gh-diff .rojo { background: #fbe3e1; color: #8e1a15; }
+.gh-diff .azul { color: #155a9c; }
+.gh-diff .fuerte { font-weight: 700; }
+.gh-freno { background: #fff3c4; border-radius: 6px; padding: 7px 12px; }
+.gh-ejecucion { margin-top: 4px; overflow-wrap: anywhere; }
+.gh-check { border: 2px solid #7fc3a0; border-radius: 6px; padding: 6px 12px; overflow-wrap: anywhere; }
+.gh-check.mal { border-color: #e0a19d; }
+.gh-check summary { font-weight: 700; cursor: pointer; color: var(--verde); }
+.gh-check.mal summary, .gh-check .rojo { color: var(--rojo); }
+.gh-check div { font: 13.5px/1.6 var(--codigo); }
 
 /* ---------- Ventanas ---------- */
 
@@ -280,6 +334,15 @@ dialog h2 { font-size: 22px; margin-bottom: 12px; overflow-wrap: anywhere; }
 .receta span { display: block; margin-top: 4px; }
 .receta:focus-visible { outline-offset: -3px; }
 
+#flujos { width: min(980px, calc(100vw - 32px)); }
+#flujos-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 26px; margin-bottom: 16px; }
+#flujos-lista section { border-top: 8px solid var(--linea); padding-top: 8px; }
+#flujos-lista section:nth-child(2) { border-color: #1769b5; }
+#flujos-lista section:nth-child(3) { border-color: var(--verde); }
+#flujos-lista p { margin-top: 8px; }
+#flujos-lista .conviene, #flujos-lista .no-conviene { border-radius: 6px; padding: 7px 11px; background: var(--verde-claro); }
+#flujos-lista .no-conviene { background: #fbe3e1; }
+
 .anuncio {
   position: fixed; left: 50%; top: 6px; z-index: 5;
   width: max-content; max-width: calc(100vw - 32px);
@@ -302,6 +365,10 @@ dialog h2 { font-size: 22px; margin-bottom: 12px; overflow-wrap: anywhere; }
   .taller { min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: minmax(0, 1fr); }
   .terminal { order: -1; }
   .lateral { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .en-celular, .pestanas.sin-github { display: none; }
+  .pestanas { position: sticky; top: 0; z-index: 2; flex: none; }
+  .pestanas button { padding: 7px 14px; }
+  .panel-github { flex: 1 0 auto; }
   .panel-dibujo { flex: 1 0 auto; }
   .panel-zonas { flex: none; }
 }
@@ -333,11 +400,10 @@ dialog h2 { font-size: 22px; margin-bottom: 12px; overflow-wrap: anywhere; }
   .mision h2 { font-size: 22px; }
   .taller { gap: 10px; }
 
-  .pestanas { display: grid; grid-template-columns: 1fr 1fr; }
-  .pestanas button { border-radius: 0; }
-  .pestanas button:first-child { border-radius: 6px 0 0 6px; border-right: 0; }
-  .pestanas button:last-child { border-radius: 0 6px 6px 0; }
-  .pestanas [aria-pressed="true"] { background: var(--tinta); color: #fff; }
+  .en-computador { display: none; }
+  .pestanas button { padding: 9px 6px; }
+  .panel-github { padding: 12px; }
+  .gh-menu button { padding: 9px 5px 6px; font-size: 14px; }
   .taller[data-vista="dibujo"] .panel-zonas,
   .taller[data-vista="zonas"] .panel-dibujo { display: none; }
 

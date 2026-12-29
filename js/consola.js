@@ -10,6 +10,8 @@ const COMANDOS_CONSOLA = {
     'touch archivo        crear un archivo vacío',
     'echo "texto" > a     escribir texto en un archivo (>> añade al final)',
     'rm archivo           borrar un archivo',
+    'mkdir carpeta        crear una carpeta (con -p, también las de en medio)',
+    'mv origen destino    mover o renombrar un archivo',
     'clear                limpiar la terminal',
   ]),
 
@@ -21,9 +23,48 @@ const COMANDOS_CONSOLA = {
 
   ls(git, args) {
     const opciones = args.filter((a) => a.startsWith('-')).join('');
-    const nombres = Object.keys(git.archivos);
-    if (git.iniciado) nombres.push('.git');
+    const carpeta = args.find((a) => !a.startsWith('-'))?.replace(/^\.?\/|\/$/g, '');
+    if (carpeta && !existeCarpeta(git, carpeta)) {
+      return tiene(git.archivos, carpeta) ? bien([carpeta]) : noExiste('ls', carpeta);
+    }
+    const prefijo = carpeta ? `${carpeta}/` : '';
+    const dentro = [...Object.keys(git.archivos), ...git.carpetas.map((c) => `${c}/`), ...(git.iniciado ? ['.git/'] : [])]
+      .filter((n) => n.startsWith(prefijo) && n !== prefijo).map((n) => n.slice(prefijo.length));
+    // De "a/b/c.txt" solo se enseña "a/"
+    const nombres = [...new Set(dentro.map((n) => (n.includes('/') ? n.slice(0, n.indexOf('/') + 1) : n)))];
     return bien(nombres.sort().filter((n) => opciones.includes('a') || !n.startsWith('.')));
+  },
+
+  mkdir(git, args) {
+    const conPadres = args.includes('-p');
+    const nombres = args.filter((a) => a !== '-p').map((a) => a.replace(/^\.\/|\/$/g, ''));
+    if (!nombres.length) return mal(['mkdir: falta el nombre de la carpeta'], 'Por ejemplo: `mkdir docs`.');
+    for (const nombre of nombres) {
+      const padre = nombre.split('/').slice(0, -1).join('/');
+      if (!conPadres && !existeCarpeta(git, padre)) {
+        return mal([`mkdir: no se puede crear «${nombre}»: No existe la carpeta ${padre}`], 'Con `mkdir -p` se crean también las carpetas de en medio.');
+      }
+      if (!conPadres && existeCarpeta(git, nombre)) return mal([`mkdir: la carpeta «${nombre}» ya existe`]);
+      nombre.split('/').forEach((_, i, partes) => {
+        const ruta = partes.slice(0, i + 1).join('/');
+        if (!git.carpetas.includes(ruta)) git.carpetas.push(ruta);
+      });
+    }
+    return bien();
+  },
+
+  mv(git, args) {
+    if (args.length !== 2) return mal(['mv: hacen falta dos nombres'], 'La forma es `mv origen destino`.');
+    const [origen, hacia] = args.map((a) => a.replace(/^\.\//, ''));
+    if (!tiene(git.archivos, origen)) return noExiste('mv', origen);
+    const carpeta = hacia.replace(/\/$/, '');
+    const destino = existeCarpeta(git, carpeta) ? `${carpeta}/${origen.split('/').pop()}` : hacia;
+    const problema = nombreInvalido(git, destino);
+    if (problema) return problema;
+    const texto = git.archivos[origen];
+    delete git.archivos[origen];
+    git.archivos[destino] = texto;
+    return bien();
   },
 
   cat(git, args) {
@@ -36,7 +77,7 @@ const COMANDOS_CONSOLA = {
   touch(git, args) {
     if (!args.length) return mal(['touch: falta el nombre del archivo'], 'Por ejemplo: `touch notas.txt`.');
     for (const nombre of args) {
-      const problema = nombreInvalido(nombre);
+      const problema = nombreInvalido(git, nombre);
       if (problema) return problema;
     }
     for (const nombre of args) if (!tiene(git.archivos, nombre)) git.archivos[nombre] = '';
@@ -44,9 +85,13 @@ const COMANDOS_CONSOLA = {
   },
 
   rm(git, args) {
-    const nombres = args.filter((a) => !a.startsWith('-'));
+    const recursivo = args.some((a) => /^-\w*r/i.test(a));
+    const nombres = args.filter((a) => !a.startsWith('-')).flatMap((a) => {
+      const carpeta = a.replace(/\/$/, '');
+      return recursivo && existeCarpeta(git, carpeta) && carpeta ? Object.keys(git.archivos).filter((n) => n.startsWith(`${carpeta}/`)) : [a];
+    });
     if (!nombres.length) return mal(['rm: falta el nombre del archivo']);
-    if (nombres.some((n) => n.startsWith('.git') && n !== '.gitignore')) {
+    if (nombres.some((n) => /^\.git(\/|$)/.test(n))) {
       return mal(['rm: .git está protegido en este simulador'],
         'Esa carpeta guarda todo el historial. Para empezar de cero usa el botón «Reiniciar».');
     }
@@ -58,7 +103,7 @@ const COMANDOS_CONSOLA = {
 
   nano(git, args) {
     if (args.length !== 1) return mal(['nano: escribe el nombre de un archivo'], 'Por ejemplo: `nano horarios.txt`.');
-    return nombreInvalido(args[0]) ?? { ...bien(), accion: { tipo: 'editar', archivo: args[0] } };
+    return nombreInvalido(git, args[0]) ?? { ...bien(), accion: { tipo: 'editar', archivo: args[0] } };
   },
 };
 
@@ -67,10 +112,15 @@ const ALIAS = { ayuda: 'help', vim: 'nano', vi: 'nano', code: 'nano', dir: 'ls',
 const noExiste = (comando, nombre) => mal([`${comando}: ${nombre}: No existe el archivo`],
   'Escribe `ls` para ver los archivos que hay.');
 
-function nombreInvalido(nombre) {
-  if (nombre.includes('/')) {
-    return mal([`${nombre}: este simulador no usa carpetas`], 'Escribe un nombre de archivo sin barras.');
+const existeCarpeta = (git, ruta) => ruta === '' || git.carpetas.includes(ruta) ||
+  Object.keys(git.archivos).some((n) => n.startsWith(`${ruta}/`));
+
+function nombreInvalido(git, nombre) {
+  const carpeta = nombre.split('/').slice(0, -1).join('/');
+  if (!existeCarpeta(git, carpeta)) {
+    return mal([`${nombre}: No existe la carpeta ${carpeta}`], `Créala antes con \`mkdir -p ${carpeta}\`.`);
   }
+  if (existeCarpeta(git, nombre)) return mal([`${nombre}: es una carpeta, no un archivo`]);
   if (['', '.', '..', '.git'].includes(nombre)) return mal([`${nombre}: no es un nombre de archivo válido`]);
   return null;
 }
@@ -163,7 +213,7 @@ function ejecutarComando(git, palabras) {
     destino = palabras[flecha + 1].texto;
     anadir = palabras[flecha].operador === '>>';
     palabras = palabras.slice(0, flecha);
-    const problema = nombreInvalido(destino);
+    const problema = nombreInvalido(git, destino);
     if (problema) return problema;
   }
 
@@ -189,7 +239,7 @@ function ejecutarComando(git, palabras) {
 
 function comandoDesconocido(comando) {
   let consejo = 'Escribe `help` para ver los comandos disponibles.';
-  if (comando === 'cd' || comando === 'mkdir') consejo = 'Este simulador trabaja en una sola carpeta, no hace falta crear ni cambiar de carpeta.';
+  if (comando === 'cd') consejo = 'Este simulador no cambia de carpeta. Escribe la ruta completa, por ejemplo `docs/notas.txt`.';
   else if (tiene(COMANDOS_GIT, comando)) consejo = `Los comandos de Git empiezan por git: \`git ${comando}\`.`;
   else if (comando !== comando.toLowerCase()) consejo = `Prueba en minúsculas: \`${comando.toLowerCase()}\`.`;
   else {

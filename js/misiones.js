@@ -7,6 +7,7 @@
 //   pista     una ayuda que no da la respuesta completa
 //   solucion  el comando exacto (es la última pista, y pruebas.js lo usa para comprobar la misión)
 //   cumplido  mira el estado de git y dice si ya está hecho
+//   hacer     (opcional) para lo que se hace en la página de GitHub; ver misiones-equipo.js
 //   permanente  (opcional) una vez hecho, sigue hecho aunque el estado cambie después
 
 const NIVELES = [
@@ -858,12 +859,14 @@ const MODO_LIBRE = {
   titulo: 'Modo libre',
   historia: 'Aquí no hay misión: prueba lo que quieras. No puedes romper nada, y tu repositorio se guarda en este navegador.',
   archivos: { 'horarios.txt': HORARIOS },
+  github: (git) => { crearRepo(git, MIO); sembrarRepo(git, EQUIPO); }, // uno tuyo vacío y uno del equipo
   comandos: [],
   objetivos: [],
   ideas: [
     'Crea dos ramas, cambia la misma línea en ambas y provoca un conflicto.',
     'Haz un `git reset --hard` y rescata el commit con `git reflog`.',
     'Une una rama con `merge`, deshazlo y repítelo con `rebase`. Compara los dibujos.',
+    'Sube tu repositorio a GitHub, protege `main` y abre un pull request.',
   ],
 };
 
@@ -874,6 +877,7 @@ const EJEMPLO_LIBRE = {
     'echo "1 viaje: 2 monedas" > tarifas.txt', 'git add .', 'git commit -m "Agrega las tarifas"', 'git tag v1.0',
     'git switch -c linea-2', 'echo "Puerto - Centro - Estadio" > linea2.txt', 'git add .', 'git commit -m "Dibuja la linea 2"',
     'git switch main', 'echo "Domingos: cada 12 minutos" >> horarios.txt', 'git commit -am "Agrega los domingos"',
+    'git remote add origin https://github.com/tu-usuario/metro.git', 'git push -u origin main linea-2',
   ],
 };
 
@@ -892,10 +896,12 @@ function revisarObjetivos(mision, git, logrados = []) {
 function prepararMision(mision, nombre = 'Alex') {
   const git = crearGit();
   git.archivos = { ...mision.archivos };
-  if (mision.comandos.length) {
+  if (mision.comandos.length || mision.nivel > 1) {
     git.config.global = { 'user.name': nombre, 'user.email': 'tu@villarama.dev' };
   }
+  mision.github?.(git);
   for (const comando of mision.comandos) ejecutarLinea(git, comando);
+  mision.despues?.(git);
   git.registro = [];
   git.vistos = [];
   return git;

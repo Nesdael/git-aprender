@@ -114,6 +114,139 @@ const QUIZZES = [
       },
     ],
   },
+  {
+    id: 'quiz-4',
+    nivel: 4,
+    titulo: 'Quiz: remotos y GitHub',
+    preguntas: [
+      {
+        pregunta: '¿Qué diferencia hay entre `git fetch` y `git pull`?',
+        opciones: ['Ninguna', 'fetch sube y pull baja', 'fetch solo descarga; pull descarga y además une', 'pull solo sirve en GitHub'],
+        correcta: 2,
+        porque: 'Con `git fetch` tu rama no se mueve. `git pull` hace un fetch y después une los cambios.',
+      },
+      {
+        pregunta: 'GitHub rechaza tu push porque hay commits que no tienes. ¿Qué haces?',
+        opciones: ['git pull --rebase y otra vez git push', 'git push --force', 'Borrar la rama en GitHub', 'git init'],
+        correcta: 0,
+        porque: 'Primero traes lo que te falta. Forzar el push borraría el trabajo de otra persona.',
+      },
+      {
+        pregunta: 'Te piden cambios en un pull request. ¿Cómo los añades?',
+        opciones: ['Abro otro pull request', 'Hago commit en la misma rama y push', 'Edito main', 'Cierro el issue'],
+        correcta: 1,
+        porque: 'El pull request sigue a la rama: se actualiza solo con cada push.',
+      },
+      {
+        pregunta: '¿Para qué sirve un fork?',
+        opciones: ['Para borrar el historial', 'Para fusionar más rápido', 'Para ejecutar pruebas', 'Para proponer cambios en un proyecto donde no puedes escribir'],
+        correcta: 3,
+        porque: 'Es tu copia en GitHub. Subes tu rama ahí y abres un pull request hacia el original.',
+      },
+      {
+        pregunta: '¿Dónde busca GitHub Actions sus archivos?',
+        opciones: ['En la carpeta actions', 'En .github/workflows', 'En .gitignore', 'En la rama develop'],
+        correcta: 1,
+        porque: 'Cada archivo `.yml` de esa carpeta es un workflow. Va en el repositorio, como el resto del código.',
+      },
+    ],
+  },
+  {
+    id: 'quiz-5',
+    nivel: 5,
+    titulo: 'Quiz: Gitflow',
+    preguntas: [
+      {
+        pregunta: 'En Gitflow, ¿de qué rama sale una `feature`?',
+        opciones: ['De main', 'De develop', 'De release', 'De hotfix'],
+        correcta: 1,
+        porque: 'Las novedades salen de `develop` y vuelven a `develop`. `main` solo recibe versiones publicadas.',
+      },
+      {
+        pregunta: 'Hay un fallo grave en la versión publicada. ¿De dónde sale el `hotfix`?',
+        opciones: ['De develop', 'De la última feature', 'De main', 'De cualquier rama'],
+        correcta: 2,
+        porque: 'Así el arreglo no arrastra las novedades a medias que hay en `develop`.',
+      },
+      {
+        pregunta: '¿A dónde se fusiona una `release` terminada?',
+        opciones: ['A main y a develop', 'Solo a main', 'Solo a develop', 'A una feature'],
+        correcta: 0,
+        porque: 'A `main` para publicar y a `develop` para no perder los últimos retoques.',
+      },
+      {
+        pregunta: 'Tres personas mantienen una web que se publica varias veces al día. ¿Qué les conviene menos?',
+        opciones: ['GitHub Flow', 'Trunk-based', 'Una rama corta por cambio', 'Gitflow'],
+        correcta: 3,
+        porque: 'Gitflow está pensado para versiones planificadas. Aquí solo añadiría pasos y esperas.',
+      },
+      {
+        pregunta: '¿Qué necesita sobre todo un equipo para trabajar con trunk-based?',
+        opciones: ['Muchas ramas largas', 'Buenas pruebas automáticas', 'Una rama develop', 'Publicar una vez al año'],
+        correcta: 1,
+        porque: 'Todos integran en `main` cada día, así que hay que descubrir los fallos enseguida.',
+      },
+    ],
+  },
+  {
+    id: 'quiz-6',
+    nivel: 6,
+    titulo: 'Quiz: buenas prácticas',
+    preguntas: [
+      {
+        pregunta: '¿Qué mensaje sigue Conventional Commits?',
+        opciones: ['Cambios varios', 'FIX!!! ya funciona', 'fix(horarios): corrige el último tren', 'commit del martes'],
+        correcta: 2,
+        porque: 'La forma es `tipo(parte): descripción`. La parte entre paréntesis es opcional.',
+      },
+      {
+        pregunta: 'Agregas una función nueva. ¿Qué tipo usas?',
+        opciones: ['feat', 'fix', 'docs', 'chore'],
+        correcta: 0,
+        porque: '`feat` es para novedades, `fix` para arreglos, `docs` para documentación y `chore` para mantenimiento.',
+      },
+      {
+        pregunta: '¿Cuál es un buen commit?',
+        opciones: ['El trabajo de toda la semana', 'Uno por cada línea', 'Uno sin mensaje, para ir más rápido', 'Un cambio pequeño y completo, con una sola idea'],
+        correcta: 3,
+        porque: 'Se revisa fácil, y si algo falla se puede deshacer sin tocar lo demás.',
+      },
+      {
+        pregunta: '¿Cuándo es aceptable `git push --force-with-lease`?',
+        opciones: ['Nunca', 'En tu propia rama, después de un rebase', 'En main, si hay prisa', 'Siempre que falle un push'],
+        correcta: 1,
+        porque: 'En una rama que solo usas tú no afecta a nadie. Además, se frena si alguien subió algo que no has visto.',
+      },
+      {
+        pregunta: 'Subiste una contraseña a GitHub. ¿Qué es lo primero?',
+        opciones: ['Cambiar la contraseña', 'Añadirla a .gitignore', 'Borrar el archivo con otro commit', 'Esperar a que nadie la vea'],
+        correcta: 0,
+        porque: 'Sigue en el historial y alguien pudo copiarla. Primero se anula; después se limpia.',
+      },
+    ],
+  },
+];
+
+// Los tres flujos de trabajo que compara el botón «Comparar flujos».
+const FLUJOS = [
+  {
+    nombre: 'Gitflow',
+    como: 'Dos ramas fijas, `main` y `develop`, y tres temporales: `feature`, `release` y `hotfix`.',
+    conviene: 'publicas versiones con número y fecha, o mantienes varias a la vez: aplicaciones instaladas, aparatos, videojuegos.',
+    evita: 'publicas a diario o el equipo es pequeño. Son muchas fusiones, y las ramas largas traen conflictos.',
+  },
+  {
+    nombre: 'GitHub Flow',
+    como: 'Solo `main` es fija. Cada cambio va en una rama corta, con pull request y revisión, y se publica al fusionar.',
+    conviene: 'haces una web o un servicio, o estás empezando. Es el más sencillo con revisión.',
+    evita: 'tienes que mantener varias versiones antiguas al mismo tiempo.',
+  },
+  {
+    nombre: 'Trunk-based',
+    como: 'Todos integran en `main` al menos una vez al día. Las ramas duran horas, y lo que no está listo se oculta con un interruptor en el código.',
+    conviene: 'el equipo tiene experiencia, buenas pruebas automáticas y publica muchas veces.',
+    evita: 'no hay pruebas automáticas: un fallo llegaría enseguida a todo el mundo.',
+  },
 ];
 
 const nivelCompleto = (p, nivel) => MISIONES.filter((m) => m.nivel === nivel).every((m) => tiene(p.completadas, m.id));
@@ -126,6 +259,11 @@ const INSIGNIAS = [
   { sello: 'REFLOG', titulo: 'Rescatista', texto: 'Recupera el commit perdido.', ganada: (p) => tiene(p.completadas, 'commit-perdido') },
   { sello: 'RAMAS', titulo: 'Jefe de vías', texto: 'Completa las misiones de Ramas.', ganada: (p) => nivelCompleto(p, 3) },
   { sello: 'MERGE', titulo: 'Sin choques', texto: 'Resuelve tu primer conflicto.', ganada: (p) => tiene(p.completadas, 'choque') },
+  { sello: 'PUSH', titulo: 'Conexión', texto: 'Sube tu primer repositorio a GitHub.', ganada: (p) => tiene(p.completadas, 'a-la-nube') },
+  { sello: 'PR', titulo: 'Trabajo en equipo', texto: 'Fusiona tu primer pull request.', ganada: (p) => tiene(p.completadas, 'pull-request') },
+  { sello: 'GITHUB', titulo: 'Red completa', texto: 'Completa las misiones de Remotos y GitHub.', ganada: (p) => nivelCompleto(p, 4) },
+  { sello: 'GITFLOW', titulo: 'Jefe de estación', texto: 'Haz un ciclo completo de Gitflow.', ganada: (p) => tiene(p.completadas, 'gran-ciclo') },
+  { sello: 'FINAL', titulo: 'Graduación', texto: 'Completa todas las misiones.', ganada: (p) => NIVELES.every((n) => nivelCompleto(p, n.numero)) },
   { sello: '5 × 100', titulo: 'Sin ayuda', texto: 'Completa cinco misiones sin pedir pistas.', ganada: (p) => Object.values(p.completadas).filter((n) => n === PUNTOS_MISION).length >= 5 },
   { sello: 'QUIZ', titulo: 'Pleno', texto: 'Acierta todas las preguntas de un quiz.', ganada: (p) => QUIZZES.some((q) => p.quizzes[q.id] === q.preguntas.length) },
   { sello: 'ERROR', titulo: 'Sin miedo', texto: 'Equivócate 10 veces. Así se aprende.', ganada: (p) => p.errores >= 10 },
@@ -226,6 +364,46 @@ const CHULETA = [
       { comando: 'git tag', explica: 'Ver las etiquetas' },
       { comando: 'git tag -a <v1.0> -m "<mensaje>"', explica: 'Marcar una versión con un mensaje' },
       { comando: 'git tag -d <v1.0>', explica: 'Borrar una etiqueta' },
+      { comando: 'git push origin <v1.0>', explica: 'Subir una etiqueta a GitHub; no se suben solas' },
+    ],
+  },
+  {
+    grupo: 'GitHub y remotos',
+    comandos: [
+      { comando: 'git clone <direccion>', explica: 'Descargar un proyecto con todo su historial' },
+      { comando: 'git remote add origin <direccion>', explica: 'Conectar tu repositorio con uno de GitHub' },
+      { comando: 'git remote -v', explica: 'Ver las direcciones de los remotos' },
+      { comando: 'git push -u origin <rama>', explica: 'Subir una rama por primera vez y recordar a dónde va' },
+      { comando: 'git push', explica: 'Subir tus commits nuevos' },
+      { comando: 'git fetch', explica: 'Descargar las novedades sin tocar tu rama' },
+      { comando: 'git log main..origin/main', explica: 'Ver los commits de GitHub que aún no tienes en main' },
+      { comando: 'git pull', explica: 'Descargar las novedades y unirlas a tu rama' },
+      { comando: 'git pull --rebase', explica: 'Lo mismo, colocando tus commits después de los de GitHub' },
+      { comando: 'git push --force-with-lease', explica: 'Reemplazar tu propia rama en GitHub tras un rebase; nunca una compartida' },
+      { comando: 'git push origin --delete <rama>', explica: 'Borrar una rama de GitHub' },
+      { comando: 'git fetch --prune', explica: 'Olvidar las ramas que ya se borraron en GitHub' },
+      { comando: 'git branch -a', explica: 'Ver también las ramas de GitHub' },
+    ],
+  },
+  {
+    grupo: 'Gitflow',
+    comandos: [
+      { comando: 'git switch -c feature/<nombre> develop', explica: 'Empezar una novedad desde develop' },
+      { comando: 'git switch -c release/<1.0> develop', explica: 'Preparar una versión' },
+      { comando: 'git switch -c hotfix/<1.0.1> main', explica: 'Arreglar algo urgente de lo publicado' },
+      { comando: 'git merge --no-ff feature/<nombre>', explica: 'Integrar una novedad en develop con un commit de fusión' },
+    ],
+  },
+  {
+    grupo: 'Conventional Commits',
+    comandos: [
+      { comando: 'git commit -m "feat: <novedad>"', explica: 'Una función nueva' },
+      { comando: 'git commit -m "fix: <arreglo>"', explica: 'La corrección de un error' },
+      { comando: 'git commit -m "docs: <cambio>"', explica: 'Cambios en la documentación' },
+      { comando: 'git commit -m "refactor: <cambio>"', explica: 'Ordenar el código sin cambiar lo que hace' },
+      { comando: 'git commit -m "test: <prueba>"', explica: 'Añadir o corregir pruebas' },
+      { comando: 'git commit -m "chore: <tarea>"', explica: 'Mantenimiento: dependencias, configuración' },
+      { comando: 'git commit -m "feat!: <cambio>"', explica: 'Un cambio que rompe la compatibilidad' },
     ],
   },
 ];

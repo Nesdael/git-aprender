@@ -12,6 +12,7 @@ function buscarCommit(git, nombre) {
   else if (enReflog) id = git.reflog[Number(enReflog[1])]?.id;
   else if (tiene(git.ramas, base)) id = git.ramas[base];
   else if (tiene(git.etiquetas, base)) id = git.etiquetas[base].id;
+  else if (tiene(git.remotas, base)) id = git.remotas[base];
   else if (/^[0-9a-f]{4,40}$/.test(base)) {
     const posibles = Object.keys(git.commits).filter((c) => c.startsWith(base));
     if (posibles.length === 1) id = posibles[0];
@@ -273,7 +274,7 @@ Object.assign(COMANDOS_GIT, {
       return mal([`fatal: fuente erronea, origen=${origen}, destino=${destino}`], 'Solo se pueden renombrar archivos que Git ya sigue.');
     }
     if (tiene(git.archivos, destino)) return mal([`fatal: el destino ya existe, origen=${origen}, destino=${destino}`]);
-    const problema = nombreInvalido(destino);
+    const problema = nombreInvalido(git, destino);
     if (problema) return problema;
     for (const zona of [git.archivos, git.staging]) {
       zona[destino] = zona[origen];

@@ -10,6 +10,11 @@ function crearGit() {
     etiquetas: {},                      // nombre -> { id, mensaje }
     HEAD: { rama: 'main' },             // { rama } o, si está suelto, { commit }
     anterior: null,                     // el HEAD de antes, para "git switch -"
+    remotos: {},                        // origin -> dirección en GitHub
+    remotas: {},                        // "origin/main" -> id: lo último que sabemos de GitHub
+    seguimiento: {},                    // rama local -> { remoto, rama }
+    github: null,                       // el GitHub simulado (ver github.js)
+    carpetas: [],                       // carpetas creadas con mkdir que aún están vacías
     fusion: null,                       // merge, rebase... a medias (ver git-ramas.js)
     config: { global: {}, local: {} },
     iniciado: false,                    // ¿ya se hizo git init?
@@ -86,9 +91,11 @@ function esIgnorado(git, nombre) {
     patron = patron.trim();
     if (!patron || patron.startsWith('#')) continue;
     const alReves = patron.startsWith('!');
-    const expresion = patron.replace(/^!?\/?/, '')
-      .replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*+/g, '.*').replace(/\?/g, '.');
-    if (new RegExp(`^${expresion}$`).test(nombre)) ignorado = !alReves;
+    const expresion = patron.replace(/^!?\/?/, '').replace(/\/$/, '')
+      .replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*+/g, '[^/]*').replace(/\?/g, '[^/]');
+    const inicio = /^!?\/|\/./.test(patron) ? '^' : '(^|/)'; // sin barra, vale en cualquier carpeta
+    const final = patron.endsWith('/') ? '/' : '(/|$)';
+    if (new RegExp(inicio + expresion + final).test(nombre)) ignorado = !alReves;
   }
   return ignorado;
 }
@@ -189,6 +196,13 @@ function archivoNoEncontrado(git, nombre) {
     `No hay ningún archivo llamado «${nombre}». ` +
       (parecido ? `¿Quisiste decir \`${parecido}\`?` : 'Escribe `ls` para ver los nombres exactos.')
   );
+}
+
+// Si el nombre es una carpeta, devuelve los archivos que hay dentro, sin los ignorados.
+function dentroDe(git, nombre) {
+  const carpeta = `${nombre.replace(/\/$/, '')}/`;
+  const archivos = Object.keys({ ...git.archivos, ...git.staging }).filter((n) => n.startsWith(carpeta) && (tiene(git.staging, n) || !esIgnorado(git, n)));
+  return archivos.length ? archivos : null;
 }
 
 const tieneMarcas = (texto = '') => /^(<{7}|>{7}) /m.test(texto);
@@ -294,7 +308,7 @@ const COMANDOS_GIT = {
     }
     const nombres = todos
       ? [...Object.keys(git.archivos), ...Object.keys(git.staging)]
-      : args.map((a) => a.replace(/^\.\//, ''));
+      : args.map((a) => a.replace(/^\.\//, '')).flatMap((a) => dentroDe(git, a) ?? [a]);
 
     // Igual que Git: si un nombre está mal, no se añade ninguno.
     const conocido = (n) => tiene(git.archivos, n) || tiene(git.staging, n) || git.fusion?.conflictos.includes(n);
@@ -446,19 +460,24 @@ const COMANDOS_GIT = {
     let grafo = false;
     let limite = Infinity;
     let puntas = [];
+    const excluidos = new Set();
     for (let i = 0; i < args.length; i++) {
       if (args[i] === '--oneline') corto = true;
       else if (args[i] === '--graph') grafo = true;
       else if (args[i] === '--decorate') continue;
       else if (args[i] === '--all') {
-        puntas.push(...Object.values(git.ramas), ...Object.values(git.etiquetas).map((e) => e.id), commitActual(git)?.id);
+        puntas.push(...Object.values(git.ramas), ...Object.values(git.remotas), ...Object.values(git.etiquetas).map((e) => e.id), commitActual(git)?.id);
       } else if (/^-\d+$/.test(args[i])) limite = Number(args[i].slice(1));
       else if (args[i] === '-n' && /^\d+$/.test(args[i + 1] ?? '')) limite = Number(args[++i]);
       else if (args[i].startsWith('-')) return opcionNoIncluida('log', args[i]);
       else {
-        const commit = buscarCommit(git, args[i]);
-        if (!commit) return commitDesconocido(args[i]);
-        puntas.push(commit.id);
+        // "a..b" son los commits de b que no están en a
+        const [, desde, hasta] = /^(.*?)\.\.(.*)$/.exec(args[i]) ?? [null, null, args[i]];
+        for (const nombre of desde === null ? [hasta] : [desde || 'HEAD', hasta || 'HEAD']) {
+          if (!buscarCommit(git, nombre)) return commitDesconocido(nombre);
+        }
+        puntas.push(buscarCommit(git, hasta || 'HEAD').id);
+        if (desde !== null) for (const id of ancestros(git, buscarCommit(git, desde || 'HEAD').id)) excluidos.add(id);
       }
     }
     if (!puntas.length) {
@@ -469,7 +488,7 @@ const COMANDOS_GIT = {
       puntas = [commitActual(git).id];
     }
     const visibles = new Set(puntas.flatMap((id) => [...ancestros(git, id)]));
-    const commits = Object.values(git.commits).filter((c) => visibles.has(c.id)).reverse().slice(0, limite);
+    const commits = Object.values(git.commits).filter((c) => visibles.has(c.id) && !excluidos.has(c.id)).reverse().slice(0, limite);
     const bloques = commits.map((c) => (corto
       ? [{ texto: `${c.id.slice(0, 7)}${adornos(git, c)} ${c.mensaje.split('\n')[0]}`, clase: 'amarillo' }]
       : [...cabeceraCommit(git, c), '']));
@@ -515,6 +534,7 @@ function adornos(git, commit) {
   const nombres = [];
   if (commit === commitActual(git)) nombres.push(git.HEAD.rama ? `HEAD -> ${git.HEAD.rama}` : 'HEAD');
   for (const [nombre, { id }] of Object.entries(git.etiquetas)) if (id === commit.id) nombres.push(`tag: ${nombre}`);
+  for (const [nombre, id] of Object.entries(git.remotas)) if (id === commit.id) nombres.push(nombre);
   for (const [nombre, id] of Object.entries(git.ramas)) if (id === commit.id && nombre !== git.HEAD.rama) nombres.push(nombre);
   return nombres.length ? ` (${nombres.join(', ')})` : '';
 }
@@ -568,7 +588,7 @@ function textoEstado(git) {
   const { preparados, sinPreparar, sinSeguimiento, conflictos } = estadoArchivos(git);
   const hayCommits = Boolean(commitActual(git));
   const etiqueta = { nuevo: 'nuevo archivo:', modificado: 'modificado:   ', borrado: 'borrado:      ' };
-  const lineas = [git.HEAD.rama ? `En la rama ${git.HEAD.rama}` : nombreHEAD(git)];
+  const lineas = [git.HEAD.rama ? `En la rama ${git.HEAD.rama}` : nombreHEAD(git), ...textoSeguimiento(git)];
   if (!hayCommits) lineas.push('', 'No hay commits todavía');
 
   if (git.fusion && git.fusion.tipo !== 'stash') {
@@ -608,8 +628,8 @@ function textoEstado(git) {
   return lineas;
 }
 
-// Comandos reales que aún no están en el juego: se avisa en vez de fingir.
-const GIT_PENDIENTES = ['remote', 'clone', 'push', 'fetch', 'pull'];
+// Comandos reales que no están en el juego: se avisa en vez de fingir.
+const GIT_NO_INCLUIDOS = ['bisect', 'blame', 'clean', 'describe', 'flow', 'gc', 'grep', 'shortlog', 'submodule', 'worktree'];
 
 function ejecutarGit(git, args) {
   const [comando, ...resto] = args;
@@ -620,16 +640,17 @@ function ejecutarGit(git, args) {
   if (comando === '--version' || comando === '-v') return bien(['git version 2.47.0 (simulado)']);
 
   if (!tiene(COMANDOS_GIT, comando)) {
-    if (GIT_PENDIENTES.includes(comando)) {
-      return mal([`git ${comando}: todavía no está incluido en este simulador`],
-        'El comando existe en Git y lo aprenderás en una misión más adelante.');
+    if (GIT_NO_INCLUIDOS.includes(comando)) {
+      return mal([`git ${comando}: no está incluido en este simulador`], comando === 'flow'
+        ? '`git flow` es una extensión que se instala aparte. Aquí haces los mismos pasos a mano, para entenderlos.'
+        : 'El comando existe en Git, pero no hace falta para estas misiones.');
     }
-    const parecido = masParecido(comando, [...Object.keys(COMANDOS_GIT), ...GIT_PENDIENTES]);
+    const parecido = masParecido(comando, [...Object.keys(COMANDOS_GIT), ...GIT_NO_INCLUIDOS]);
     return mal([`git: '${comando}' no es un comando de git. Mira 'git --help'.`],
       parecido ? `¿Quisiste decir \`git ${parecido}\`?` : 'Escribe `git help` para ver los comandos disponibles.');
   }
 
-  if (!git.iniciado && !['init', 'config'].includes(comando)) {
+  if (!git.iniciado && !['init', 'config', 'clone'].includes(comando)) {
     return mal(['fatal: no es un repositorio git (ni ninguno de los directorios superiores): .git'],
       'Git todavía no vigila esta carpeta. Créale un repositorio con `git init`.');
   }
@@ -637,5 +658,6 @@ function ejecutarGit(git, args) {
   const respuesta = COMANDOS_GIT[comando](git, resto);
   // Un git diff vacío no cuenta: el jugador todavía no ha visto nada.
   if ((!respuesta.error || respuesta.conflicto) && !(comando === 'diff' && !respuesta.lineas.length)) git.registro.push(args.join(' '));
+  if (respuesta.rechazado) git.registro.push('push-rechazado');
   return respuesta;
 }
