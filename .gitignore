@@ -1,4 +1,5 @@
 # El progreso de quien juega no se sube
 backend/datos/
+server/datos/
 node_modules/
 dist/

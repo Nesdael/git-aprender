@@ -3,6 +3,7 @@ export { AvisoInsignias } from './AvisoInsignias';
 export { Errores } from './Errores';
 export { Insignias } from './Insignias';
 export { INSIGNIAS } from './insignias-datos';
+export { Ranking } from './Ranking';
 export { calcularPuntos, PUNTOS_PREGUNTA } from './puntos';
 export { useProgreso } from './useProgreso';
 export { PROGRESO_NUEVO } from './tipos';

@@ -15,7 +15,8 @@ export function App() {
         <Route path="/libre" element={<Juego key="libre" mision={MODO_LIBRE} control={control} />} />
         <Route path="*" element={<Navigate to={rutaDe(control.progreso.actual || MISIONES[0].id)} replace />} />
       </Routes>
-      <AvisoInsignias progreso={control.progreso} curso={CURSO} />
+      {/* key: lo que llega al entrar en una cuenta no se anuncia como nuevo */}
+      <AvisoInsignias key={control.cargas} progreso={control.progreso} curso={CURSO} />
     </>
   );
 }

@@ -14,7 +14,7 @@ import { Ventanas, type Abierta } from './Ventanas';
 
 // Une las piezas del juego: lo que escribes en la terminal cambia la partida, y todo lo demás la dibuja.
 export function Juego({ mision, control }: { mision: Mision; control: ControlProgreso }) {
-  const { progreso, completar, apuntarFallo, abrir, borrar } = control;
+  const { progreso, usuario, completar, apuntarFallo, abrir } = control;
   const [partida, enviar] = usePartida(mision, progreso.nombre);
   const [texto, setTexto] = useState('');
   const [ventana, setVentana] = useState<Abierta>(null);
@@ -62,11 +62,26 @@ export function Juego({ mision, control }: { mision: Mision; control: ControlPro
     enviar({ tipo: 'cargarEjemplo', nombre: progreso.nombre });
     proponer('');
   }
-  function borrarProgreso() {
-    if (!confirm('¿Borrar tus puntos y empezar desde la primera misión?')) return;
-    borrar();
-    if (!mision.libre) enviar({ tipo: 'reiniciar', nombre: '' });
-    setVentana(null);
+  async function borrarProgreso() {
+    if (!confirm(`¿Borrar tus puntos${usuario ? `, también los de la cuenta ${usuario.nombre},` : ''} y empezar desde la primera misión?`)) return;
+    try {
+      await control.borrar();
+      navegar('/');
+    } catch {
+      alert('El servidor no responde, así que no se borró nada. Prueba más tarde.');
+    }
+  }
+  async function entrar(nombre: string) {
+    const { actual } = await control.entrar(nombre);
+    if (actual && actual !== mision.id) navegar(rutaDe(actual)); // sigue donde lo dejó
+  }
+  async function salir() {
+    try {
+      await control.guardarYa();
+    } catch {
+      if (!confirm('El servidor no responde. Si sales ahora, pierdes lo último que hiciste. ¿Salir igual?')) return;
+    }
+    control.salir();
     navegar('/');
   }
   function verFlujos() {
@@ -82,6 +97,7 @@ export function Juego({ mision, control }: { mision: Mision; control: ControlPro
   const temario = (
     <>
       <Temario actual={mision.id} progreso={progreso} alElegir={ir} />
+      {usuario && <p className="jugador">Juegas como <strong>{usuario.nombre}</strong></p>}
       <button type="button" className="borrar" onClick={borrarProgreso}>Borrar mi progreso</button>
     </>
   );
@@ -105,7 +121,8 @@ export function Juego({ mision, control }: { mision: Mision; control: ControlPro
         <Editor archivo={partida.editando} contenido={git.archivos[partida.editando] ?? ''}
           alGuardar={(contenido) => enviar({ tipo: 'guardarArchivo', contenido })} alCerrar={() => enviar({ tipo: 'cerrarEditor' })} />
       )}
-      <Ventanas abierta={ventana} control={control} temario={temario} alAbrir={setVentana} alProponer={proponer} alIr={ir} alVerFlujos={verFlujos} />
+      <Ventanas abierta={ventana} control={control} temario={temario} alAbrir={setVentana} alProponer={proponer} alIr={ir} alVerFlujos={verFlujos}
+        alEntrar={entrar} alSalir={salir} />
       {terminada && <Confeti />}
       {partida.vera && <Anuncio key={partida.vera} texto={`Vera: ${partida.vera}`} soloCelular />}
     </>

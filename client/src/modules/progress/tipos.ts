@@ -20,3 +20,15 @@ export interface Curso {
   misiones: { id: string; nivel: number }[];
   quizzes: { id: string; preguntas: unknown[] }[];
 }
+
+export interface Usuario {
+  id: number;
+  nombre: string;
+}
+
+// Una fila del ranking.
+export interface Puesto extends Usuario {
+  puesto: number;
+  puntos: number;
+  misiones: number;
+}

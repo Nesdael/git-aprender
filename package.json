@@ -3,13 +3,17 @@
   "private": true,
   "description": "Un juego para aprender Git, GitHub y Gitflow",
   "workspaces": [
-    "client"
+    "client",
+    "server"
   ],
   "scripts": {
-    "dev": "npm run dev -w client",
-    "build": "npm run build -w client",
-    "test": "npm test -w client",
+    "dev": "concurrently -k -n pagina,servidor \"npm run dev -w client\" \"npm run dev -w server\"",
+    "build": "npm run build --workspaces",
+    "test": "npm test --workspaces",
     "start": "node backend/servidor.js",
     "test:anterior": "node pruebas/juego.js && node --test pruebas/servidor.js"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }
